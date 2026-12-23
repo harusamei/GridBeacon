@@ -25,13 +25,13 @@ class IncomeTest(unittest.TestCase):
         income = Income()
 
         inputs = {
-            "bdh_quantity": Decimal("10"),
-            "bzj_quantity": Decimal("20"),
-            "bdf_quantity": Decimal("30"),
-            "bdl_quantity": Decimal("40"),
-            "bsc_quantity": Decimal("50"),
-            "bjw_quantity": Decimal("60"),
-            "bqt_quantity": Decimal("70"),
+            "bdh": Decimal("10"),
+            "bzj": Decimal("20"),
+            "bdf": Decimal("30"),
+            "bdl": Decimal("40"),
+            "bsc": Decimal("50"),
+            "bjw": Decimal("60"),
+            "bqt": Decimal("70"),
         }
 
         for name, value in inputs.items():
@@ -52,13 +52,13 @@ class IncomeTest(unittest.TestCase):
     def test_income_public_calculate_with_all_inputs_is_ok(self):
         income = Income()
         result = income.calculate({
-            "bdh_quantity": Decimal("10"),
-            "bzj_quantity": Decimal("20"),
-            "bdf_quantity": Decimal("30"),
-            "bdl_quantity": Decimal("40"),
-            "bsc_quantity": Decimal("50"),
-            "bjw_quantity": Decimal("60"),
-            "bqt_quantity": Decimal("70"),
+            "bdh": Decimal("10"),
+            "bzj": Decimal("20"),
+            "bdf": Decimal("30"),
+            "bdl": Decimal("40"),
+            "bsc": Decimal("50"),
+            "bjw": Decimal("60"),
+            "bqt": Decimal("70"),
         })
 
         self.assertEqual(result.status, ResultStatus.OK)
@@ -72,7 +72,7 @@ class IncomeTest(unittest.TestCase):
 
         self.assertEqual(data_quality, DataQuality.INVALID)
         self.assertEqual(len(issues), 1)
-        self.assertIn("bdh_quantity", issues[0].message)
+        self.assertIn("bdh", issues[0].message)
 
 
 if __name__ == "__main__":

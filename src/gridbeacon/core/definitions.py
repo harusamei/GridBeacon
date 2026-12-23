@@ -47,34 +47,57 @@ DEFINITIONS = MappingProxyType(
             indicator_id="fuel.income",
             name="燃料收入量",
             inputs={
-                "bdh_quantity": InputSpec(
+                "bdh": InputSpec(
                     description="全国订货合同燃料到货量",
                     unit="t",
                 ),
-                "bzj_quantity": InputSpec(
+                "bzj": InputSpec(
                     description="国家增拨燃料到货量",
                     unit="t",
                 ),
-                "bdf_quantity": InputSpec(
+                "bdf": InputSpec(
                     description="地方供应合同燃料到货量",
                     unit="t",
                 ),
-                "bdl_quantity": InputSpec(
+                "bdl": InputSpec(
                     description="带料加工燃料到货量",
                     unit="t",
                 ),
-                "bsc_quantity": InputSpec(
+                "bsc": InputSpec(
                     description="市场采购燃料到货量",
                     unit="t",
                 ),
-                "bjw_quantity": InputSpec(
+                "bjw": InputSpec(
                     description="计划外燃料到货量",
                     unit="t",
                 ),
-                "bqt_quantity": InputSpec(
+                "bqt": InputSpec(
                     description="其他燃料到货量",
                     unit="t",
                 )
+            },
+            readiness=Readiness.READY,
+        ),
+        "fuel.consumption": IndicatorDefinition(
+            indicator_id="fuel.consumption",
+            name="燃料耗用量",
+            inputs={
+                "bfd": InputSpec(
+                    description="发电燃料耗用量",
+                    unit="t",
+                ),
+                "bgr": InputSpec(
+                    description="供热燃料耗用量",
+                    unit="t",
+                ),
+                "bfs": InputSpec(
+                    description="非生产燃料耗用量",
+                    unit="t",
+                ),
+                "bth": InputSpec(
+                    description="其他燃料耗用量",
+                    unit="t",
+                ),
             },
             readiness=Readiness.READY,
         ),

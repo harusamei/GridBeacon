@@ -24,13 +24,13 @@ class Income(BaseIndicator):
         """按公式（1）汇总七项燃料到货量。"""
 
         quantities = (
-            self.bdh_quantity,
-            self.bzj_quantity,
-            self.bdf_quantity,
-            self.bdl_quantity,
-            self.bsc_quantity,
-            self.bjw_quantity,
-            self.bqt_quantity,
+            self.bdh,
+            self.bzj,
+            self.bdf,
+            self.bdl,
+            self.bsc,
+            self.bjw,
+            self.bqt,
         )
 
         total = sum((quantity for quantity in quantities if quantity is not None), Decimal("0"))
