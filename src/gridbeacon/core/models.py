@@ -39,15 +39,6 @@ class Readiness(str, Enum):
     POLICY_PENDING = "业务口径待确认"
     UNSUPPORTED = "不支持"
 
-
-class DataQuality(str, Enum):
-    """Quality state supplied by the upstream instrument or data source."""
-
-    VALID = "有效"
-    INVALID = "无效"
-    MISSING = "缺失"
-
-
 class Granularity(str, Enum):
     """Supported source-data granularities."""
 

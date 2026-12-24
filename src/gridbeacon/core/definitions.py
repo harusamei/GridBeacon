@@ -101,6 +101,262 @@ DEFINITIONS = MappingProxyType(
             },
             readiness=Readiness.READY,
         ),
+        "boiler.efficiency": IndicatorDefinition(
+            indicator_id="boiler.efficiency",
+            name="锅炉热效率",
+            inputs={
+                "d": InputSpec(description="锅炉主蒸汽流量", unit="kg/h"),
+                "hgq": InputSpec(description="锅炉主蒸汽焓值", unit="kJ/kg"),
+                "dzr": InputSpec(description="锅炉再热器出口蒸汽流量", unit="kg/h"),
+                "hzr": InputSpec(description="锅炉再热器出口蒸汽焓值", unit="kJ/kg"),
+                "dml": InputSpec(description="锅炉明漏量（如排污等）", unit="kg/h"),
+                "hml": InputSpec(description="锅炉明漏焓值", unit="kJ/kg"),
+                "dgs": InputSpec(description="主给水流量", unit="kg/h"),
+                "hgs": InputSpec(description="锅炉给水焓值", unit="kJ/kg"),
+                "dlzr": InputSpec(description="冷再热蒸汽流量", unit="kg/h"),
+                "hlzr": InputSpec(description="冷再热蒸汽焓值", unit="kJ/kg"),
+                "dgj": InputSpec(description="过热器减温水流量", unit="kg/h"),
+                "hgj": InputSpec(description="过热器减温水焓值", unit="kJ/kg"),
+                "dzj": InputSpec(description="再热器减温水流量", unit="kg/h"),
+                "hzj": InputSpec(description="再热器减温水焓值", unit="kJ/kg"),
+                "dqt": InputSpec(description="锅炉其他输出流量", unit="kg/h"),
+                "hqt": InputSpec(description="锅炉其他输出焓值", unit="kJ/kg"),
+                "b": InputSpec(description="锅炉燃料消耗量", unit="kg/h"),
+                "qnet_ar": InputSpec(description="入炉煤收到基低位发热量", unit="kJ/kg"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "boiler.efficiency2": IndicatorDefinition(
+            indicator_id="boiler.efficiency2",
+            name="锅炉热效率",
+            inputs={
+                # 4.15.2.2 排烟热损失的原始输入
+                "qnet_ar": InputSpec(description="燃料收到基低位发热量", unit="kJ/kg"),
+                "tpy": InputSpec(description="排烟温度", unit="℃"),
+                "tsf": InputSpec(description="送风温度", unit="℃"),
+                "cp_py": InputSpec(description="干烟气的平均定压比热容", unit="kJ/(kg·K)", required=False, default=Decimal("1.38")),
+                "cp_H2O": InputSpec(description="水蒸气的平均定压比热容", unit="kJ/(kg·K)", required=False, default=Decimal("1.51")),
+                "fuel_type": InputSpec(description="燃料种类，用于选择排烟热损失计算系数", unit="分类", required=False, value_type=str, default="无烟煤"),
+                "volatile_fraction_daf": InputSpec(description="燃料无灰干燥基挥发分", unit="％"),
+                "alpha_y": InputSpec(description="末级受热面出口的过量空气系数", unit="1"),
+                "Har": InputSpec(description="燃料收到基氢含量", unit="％"),
+                "Mar": InputSpec(description="燃料收到基水分含量", unit="％"),
+                "dk": InputSpec(description="环境空气绝对湿度", unit="kg/kg", required=False, default=Decimal("0.01")),
+
+                # 4.15.2.3 可燃气体未完全燃烧热损失的原始输入
+                "CO": InputSpec(description="干烟气中一氧化碳容积含量", unit="％"),
+                "CH4": InputSpec(description="干烟气中甲烷容积含量", unit="％"),
+                "H2": InputSpec(description="干烟气中氢容积含量", unit="％"),
+                "CmHn": InputSpec(description="干烟气中 CmHn 容积含量", unit="％"),
+
+                # 4.15.2.4 固体未完全燃烧热损失的原始输入
+                "BL": InputSpec(description="锅炉燃料累计消耗量", unit="t"),
+                "Bsz": InputSpec(description="石子煤排放量", unit="t"),
+                "Qnet_sz": InputSpec(description="石子煤低位发热量", unit="kJ/kg"),
+                "Aar": InputSpec(description="燃料收到基灰分含量", unit="％"),
+                "Clz": InputSpec(description="炉渣中碳的质量百分比", unit="％"),
+                "Cfh": InputSpec(description="飞灰中碳的质量百分比", unit="％"),
+                "lz_ratio": InputSpec(description="炉渣占燃煤总灰量的质量含量百分比", unit="％", required=False, default=Decimal("10")),
+                "fh_ratio": InputSpec(description="飞灰灰量占燃煤总灰量的质量含量百分比", unit="％", required=False, default=Decimal("90")),
+
+                # 4.15.2.5 散热热损失的原始输入
+                "q5": InputSpec(description="锅炉散热热损失率，按 GB/T 10184 实测或选取", unit="％"),
+
+                # 4.15.2.6 灰渣物理热损失的原始输入
+                "tlz": InputSpec(description="炉膛排出的炉渣温度（固态排渣煤粉锅炉可默认）", unit="℃", required=False, default=Decimal("800")),
+                "clz": InputSpec(description="炉渣比热容", unit="kJ/(kg·K)", required=False, default=Decimal("0.96")),
+                "cfh": InputSpec(description="飞灰比热容", unit="kJ/(kg·K)", required=False, default=Decimal("0.82")),
+            },
+            readiness=Readiness.READY,
+        ),
+        "fuel.inventory": IndicatorDefinition(
+            indicator_id="fuel.inventory",
+            name="燃料库存量",
+            inputs={
+                "Bsr": InputSpec(description="燃料收入量", unit="t"),
+                "Bhy": InputSpec(description="燃料耗用量", unit="t"),
+                "Bys": InputSpec(description="燃料运损量", unit="t"),
+                "Bcs": InputSpec(description="燃料存损量", unit="t"),
+                "Btc": InputSpec(description="燃料调出量", unit="t"),
+                "Bqc": InputSpec(description="期初存煤量", unit="t"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "fuel.weighing": IndicatorDefinition(
+            indicator_id="fuel.weighing",
+            name="燃料检斤量、检斤率、过衡率",
+            inputs={
+                "Bgh": InputSpec(description="燃料过衡质量", unit="t"),
+                "Bjc": InputSpec(description="燃料检尺量", unit="t"),
+                "Bsr": InputSpec(description="燃料收入量", unit="t"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "fuel.transport_loss": IndicatorDefinition(
+            indicator_id="fuel.transport_loss",
+            name="燃料运损率",
+            inputs={
+                "Bys": InputSpec(description="燃料运输损失量", unit="t"),
+                "Bhp": InputSpec(description="燃料货票量", unit="t"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "fuel.gain_quantity_and": IndicatorDefinition(
+            indicator_id="fuel.gain_quantity_and",
+            name="燃料盈吨量、盈吨率",
+            inputs={
+                "Bjj": InputSpec(description="燃料检斤量", unit="t"),
+                "Bhp": InputSpec(description="燃料货票量", unit="t"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "fuel.loss_quantity_and": IndicatorDefinition(
+            indicator_id="fuel.loss_quantity_and",
+            name="燃料亏吨量、亏吨率",
+            inputs={
+                "Bjj": InputSpec(description="燃料检斤量", unit="t"),
+                "Bhp": InputSpec(description="燃料货票量", unit="t"),
+                "Lys": InputSpec(description="燃料运损率", unit="％"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "fuel.coal_yard_storage_loss": IndicatorDefinition(
+            indicator_id="fuel.coal_yard_storage_loss",
+            name="煤场存损率",
+            inputs={
+                "Bcs": InputSpec(description="燃煤存损数量", unit="t"),
+                "Bkc": InputSpec(description="实际库存燃煤量", unit="t"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "fuel.inventory_check": IndicatorDefinition(
+            indicator_id="fuel.inventory_check",
+            name="燃料盘点库存量",
+            inputs={
+                "Bpd": InputSpec(description="燃料盘点库存量", unit="t"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "fuel.inventory_check_gain_loss": IndicatorDefinition(
+            indicator_id="fuel.inventory_check_gain_loss",
+            name="燃料盘点盈亏量",
+            inputs={
+                "Bpd": InputSpec(description="燃料盘点库存量", unit="t"),
+                "Bkc": InputSpec(description="帐面燃料库存量", unit="t"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "fuel.quality_check": IndicatorDefinition(
+            indicator_id="fuel.quality_check",
+            name="燃料检质率",
+            inputs={
+                "Bjz": InputSpec(description="燃料检质量", unit="t"),
+                "Bsr": InputSpec(description="燃料收入量", unit="t"),
+            },
+            readiness=Readiness.FORMULA_PENDING,
+        ),
+        "fuel.quality_mismatch": IndicatorDefinition(
+            indicator_id="fuel.quality_mismatch",
+            name="煤炭质级不符率",
+            inputs={
+                "Bbf": InputSpec(description="质级不符部分的煤量", unit="t"),
+                "Bjz": InputSpec(description="燃料检质量", unit="t"),
+            },
+            readiness=Readiness.FORMULA_PENDING,
+        ),
+        "fuel.quality_acceptance": IndicatorDefinition(
+            indicator_id="fuel.quality_acceptance",
+            name="煤质合格率",
+            inputs={
+                "Bhg": InputSpec(description="煤质合格煤量", unit="t"),
+                "Bjz": InputSpec(description="燃料检质量", unit="t"),
+            },
+            readiness=Readiness.FORMULA_PENDING,
+        ),
+        "fuel.blend_acceptance": IndicatorDefinition(
+            indicator_id="fuel.blend_acceptance",
+            name="配煤合格率",
+            inputs={
+                "Bpm": InputSpec(description="配煤合格煤量", unit="t"),
+                "Brl": InputSpec(description="入炉煤量", unit="t"),
+            },
+            readiness=Readiness.FORMULA_PENDING,
+        ),
+        "fuel.tonnage_claim": IndicatorDefinition(
+            indicator_id="fuel.tonnage_claim",
+            name="燃料亏吨索赔率",
+            inputs={
+                "Bds": InputSpec(description="燃料亏吨索赔煤量", unit="t"),
+                "Bkd": InputSpec(description="全部亏吨量", unit="t"),
+            },
+            readiness=Readiness.FORMULA_PENDING,
+        ),
+        "fuel.card_claim": IndicatorDefinition(
+            indicator_id="fuel.card_claim",
+            name="燃料亏卡索赔率",
+            inputs={
+                "Jsk": InputSpec(description="实际索回的质价不符金额", unit="元"),
+                "Jyk": InputSpec(description="应索回的质价不符金额", unit="元"),
+            },
+            readiness=Readiness.FORMULA_PENDING,
+        ),
+        "fuel.incoming_unit_price": IndicatorDefinition(
+            indicator_id="fuel.incoming_unit_price",
+            name="入厂标煤单价",
+            inputs={
+                "Km": InputSpec(description="燃料费用", unit="元"),
+                "Ky": InputSpec(description="燃料运输费用", unit="元"),
+                "Kz": InputSpec(description="燃料运杂费", unit="元"),
+                "Bb": InputSpec(description="入厂标准煤量", unit="t标煤"),
+            },
+            readiness=Readiness.FORMULA_PENDING,
+        ),
+        "fuel.incoming_heat_diff": IndicatorDefinition(
+            indicator_id="fuel.incoming_heat_diff",
+            name="入厂煤与入炉煤热量差",
+            inputs={
+                "Qrc": InputSpec(description="入厂煤收到基低位发热量加权平均值", unit="kJ/kg"),
+                "Qrl": InputSpec(description="入炉煤收到基低位发热量加权平均值", unit="kJ/kg"),
+            },
+            readiness=Readiness.FORMULA_PENDING,
+        ),
+        "fuel.incoming_moisture_diff": IndicatorDefinition(
+            indicator_id="fuel.incoming_moisture_diff",
+            name="入厂煤与入炉煤水分差",
+            inputs={
+                "Mrc": InputSpec(description="入厂煤收到基全水分加权平均值", unit="％"),
+                "Mrl": InputSpec(description="入炉煤收到基全水分加权平均值", unit="％"),
+            },
+            readiness=Readiness.FORMULA_PENDING,
+        ),
+        "fuel.transport_consumption": IndicatorDefinition(
+            indicator_id="fuel.transport_consumption",
+            name="输煤（油）单耗、输煤（油）耗电率",
+            inputs={
+                "Dsl": InputSpec(description="输煤（油）系统厂用电量", unit="kW·h"),
+                "Brl": InputSpec(description="相应入炉原煤（油）总量", unit="t"),
+                "Dzf": InputSpec(description="全厂发电量", unit="kW·h"),
+            },
+            readiness=Readiness.FORMULA_PENDING,
+        ),
+        "fuel.sampling_utilization": IndicatorDefinition(
+            indicator_id="fuel.sampling_utilization",
+            name="燃煤机械采样装置投入率",
+            inputs={
+                "Tjc": InputSpec(description="机械采样投入时间", unit="h"),
+                "Tpl": InputSpec(description="输煤皮带运行小时", unit="h"),
+            },
+            readiness=Readiness.FORMULA_PENDING,
+        ),
+        "fuel.scale_acceptance": IndicatorDefinition(
+            indicator_id="fuel.scale_acceptance",
+            name="皮带秤校验合格率",
+            inputs={
+                "Nxy": InputSpec(description="皮带秤校验合格次数", unit="次"),
+                "Nxz": InputSpec(description="皮带秤校验总次数", unit="次"),
+            },
+            readiness=Readiness.FORMULA_PENDING,
+        ),
     }
 )
 

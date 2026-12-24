@@ -10,7 +10,6 @@ from decimal import Decimal
 from .definitions import IndicatorDefinition, get_definition
 from .models import (
     CalculationResult,
-    DataQuality,
     ErrorCategory,
     Issue,
     Readiness,
@@ -25,17 +24,16 @@ class BaseIndicator(ABC):
     output: CalculationResult
 
     def __init__(self) -> None:
-        
-        self.iDef = get_definition(self.indicator_id)
-        if not self.iDef:
-            raise ValueError(f"Unknown indicator_id: {self.indicator_id}")
+        if not getattr(self, "indicator_id", None):
+            raise ValueError("indicator_id is required")
 
-        # 创建指标输入属性，并设置默认值
-        inputs = self.iDef.inputs
-        for name, spec in inputs.items():
-            val = spec.default if hasattr(spec, "default") else None
-            setattr(self, name, val)
-        
+        try:
+            self.iDef = get_definition(self.indicator_id)
+        except KeyError as exc:
+            raise ValueError(f"Unknown indicator_id: {self.indicator_id}") from exc
+
+        for name, spec in self.iDef.inputs.items():
+            setattr(self, name, spec.default)
 
         self.output = CalculationResult(
             indicator_id=self.indicator_id,
@@ -52,13 +50,13 @@ class BaseIndicator(ABC):
             msg += f"  {name}: {desc} ({req})\n"
         return "======\n" + msg + "======\n"
     
-    def validate_inputs(self, inputs: Mapping[str, object]) -> tuple[DataQuality, tuple[Issue, ...]]:
+    def validate_inputs(self, inputs: Mapping[str, object]) -> tuple[Issue, ...]:
         """Return missing required input names without performing a calculation."""
         issues = []
         missing = self.iDef.validate_inputs(inputs)
         if missing:
             issues.append(Issue(category=ErrorCategory.MISSING_DATA, message=f"缺失必需输入{missing}"))
-            return (DataQuality.INVALID, tuple(issues))
+            return tuple(issues)
         
         for name, val in inputs.items():
             if name not in self.iDef.inputs:
@@ -70,9 +68,8 @@ class BaseIndicator(ABC):
                 issues.append(Issue(category=ErrorCategory.INVALID_INSTRUMENT, message=f"Input '{name}' must be of type {val_type.__name__}, got {type(val).__name__}"))
             else:
                 setattr(self, name, val)
-        if issues:
-            return (DataQuality.INVALID, tuple(issues))
-        return (DataQuality.VALID, tuple())
+
+        return tuple(issues) if issues else ()
     
     def calculate(
         self,
@@ -81,12 +78,16 @@ class BaseIndicator(ABC):
         period_end: datetime | None = None,
     ) -> CalculationResult:
         """Perform the indicator calculation and return a result object."""
+        
+        self.reset_output()
         self.output.period_start = period_start
         self.output.period_end = period_end
-        
-        """Check readiness and input validity before calling the concrete calculation method."""
+
         status = ResultStatus.UNSUPPORTED
         message = "指标当前不支持计算"
+
+        """Check readiness and input validity before calling the concrete calculation method."""
+        
         if self.iDef.readiness is Readiness.FORMULA_PENDING:
             status = ResultStatus.PENDING_CONFIRMATION
             message = "指标公式待确认"
@@ -100,9 +101,8 @@ class BaseIndicator(ABC):
             self.output.issues = (Issue(category=ErrorCategory.NOT_APPLICABLE, message=message),)
             return self.output
         
-        dataQ = self.validate_inputs(inputs)
-        data_quality, issues = dataQ
-        if data_quality != DataQuality.VALID:
+        issues = self.validate_inputs(inputs)
+        if issues:
             self.output.status = ResultStatus.INVALID_INPUT
             self.output.issues = issues
             return self.output
@@ -115,3 +115,11 @@ class BaseIndicator(ABC):
         """Implement the indicator formula in the concrete indicator class."""
 
         raise NotImplementedError
+    
+    def reset_output(self) -> None:
+        """Reset calculation output before a new public calculate call."""
+        self.output.value = Decimal("NaN")
+        self.output.unit = ""
+        self.output.description = None
+        self.output.status = ResultStatus.PENDING_CONFIRMATION
+        self.output.issues = ()

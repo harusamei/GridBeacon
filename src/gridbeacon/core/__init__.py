@@ -9,7 +9,6 @@ from .definitions import (
 )
 from .models import (
     CalculationResult,
-    DataQuality,
     ErrorCategory,
     Granularity,
     Issue,
