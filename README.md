@@ -22,7 +22,7 @@ GridBeacon/
 │       │   ├── __init__.py
 │       │   ├── fuel/                 # 第3章：燃料技术经济指标
 │       │   ├── boiler/               # 第4章：锅炉技术经济指标
-│       │   ├── boiler_auxiliary/     # 第5章：锅炉辅助设备技术经济指标
+│       │   ├── boiler_aux/          # 第5章：锅炉辅助设备技术经济指标
 │       │   ├── turbine/              # 第6章：汽轮机技术经济指标
 │       │   ├── turbine_auxiliary/    # 第7章：汽轮机辅助设备技术经济指标
 │       │   ├── combined_cycle/       # 第8章：燃气—蒸汽联合循环技术经济指标
@@ -34,7 +34,7 @@ GridBeacon/
     ├── core/
     ├── fuel/
     ├── boiler/
-    ├── boiler_auxiliary/
+    ├── boiler_aux/
     ├── turbine/
     ├── turbine_auxiliary/
     ├── combined_cycle/
