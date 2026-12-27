@@ -31,49 +31,63 @@ class BaseIndicator(ABC):
             self.iDef = get_definition(self.indicator_id)
         except KeyError as exc:
             raise ValueError(f"Unknown indicator_id: {self.indicator_id}") from exc
-
+        
+        """设置输入变量并初始化"""
         for name, spec in self.iDef.inputs.items():
             setattr(self, name, spec.default)
 
         self.output = CalculationResult(
-            indicator_id=self.indicator_id,
-            value=Decimal("NaN"),
-            status=ResultStatus.PENDING_CONFIRMATION,
+            indicator_id=self.indicator_id
         )
 
     def __repr__(self):
         msg = f"<{self.__class__.__name__} indicator_id={self.indicator_id}>\n"
         msg += f"inputs:\n"
         for name,spec in self.iDef.inputs.items():
-            desc = spec.description if hasattr(spec, "description") else ""
+            desc = spec.description
             req = "required" if spec.required else "optional"
             msg += f"  {name}: {desc} ({req})\n"
         return "======\n" + msg + "======\n"
-    
-    def validate_inputs(self, inputs: Mapping[str, object]) -> tuple[Issue, ...]:
+
+    def validate_inputs(self, inputs: Mapping[str, object] | None = None) -> tuple[Issue, ...]:
         """Return missing required input names without performing a calculation."""
+
         issues = []
-        missing = self.iDef.validate_inputs(inputs)
-        if missing:
-            issues.append(Issue(category=ErrorCategory.MISSING_DATA, message=f"缺失必需输入{missing}"))
-            return tuple(issues)
-        
+        if inputs is None:
+            inputs = {}
+
+        def_inputs = self.iDef.inputs
+        for name, spec in def_inputs.items():
+            setattr(self, name, spec.default)  # Reset inputs to default values or None before validation
+
+        for name, spec in def_inputs.items():
+            if spec.required:
+                if name not in inputs:
+                    issues.append(Issue(category=ErrorCategory.MISSING_DATA, message=f"缺失必需输入 {name}"))
+                elif inputs[name] is None:
+                    issues.append(Issue(category=ErrorCategory.MISSING_DATA, message=f"输入 {name} 缺失或无效"))
+            
         for name, val in inputs.items():
             if name not in self.iDef.inputs:
                 continue  # Ignore unknown inputs
             spec = self.iDef.inputs[name]
             # Check if the input value is of the expected type
-            val_type = spec.value_type if hasattr(spec, "value_type") else Decimal
+            val_type = spec.value_type
+            if val is None:     # Handle None values for optional inputs
+                continue
             if not isinstance(val, val_type):
                 issues.append(Issue(category=ErrorCategory.INVALID_INSTRUMENT, message=f"Input '{name}' must be of type {val_type.__name__}, got {type(val).__name__}"))
             else:
-                setattr(self, name, val)
+                setattr(self, name, val) # Set the validated input value as an attribute of the indicator instance
 
-        return tuple(issues) if issues else ()
+        if issues:
+            return tuple(issues)
+
+        return self._validate_inputs()  # Call the concrete class's validation method
     
     def calculate(
         self,
-        inputs: Mapping[str, object],
+        inputs: Mapping[str, object] | None = None,
         period_start: datetime | None = None,
         period_end: datetime | None = None,
     ) -> CalculationResult:
@@ -116,10 +130,18 @@ class BaseIndicator(ABC):
 
         raise NotImplementedError
     
+    @abstractmethod
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """Validate the concrete indicator's inputs and return any issues found."""
+
+        raise NotImplementedError
+    
     def reset_output(self) -> None:
         """Reset calculation output before a new public calculate call."""
+        self.output.period_start = None
+        self.output.period_end = None
         self.output.value = Decimal("NaN")
         self.output.unit = ""
-        self.output.description = None
+        self.output.description = ""
         self.output.status = ResultStatus.PENDING_CONFIRMATION
         self.output.issues = ()

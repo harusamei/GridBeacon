@@ -79,19 +79,23 @@ class BoilerEfficiency(BaseIndicator):
             return q1
         return q1 / self.qnet_ar * Decimal("100")
 
-    def _calculate(self) -> CalculationResult:
-        """执行正平衡锅炉热效率计算。"""
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查燃料消耗量和低位发热量的分母边界。"""
         issues = []
-
-        if self.b == Decimal("0"):
+        if isinstance(self.b, Decimal) and self.b == Decimal("0"):
             issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="锅炉燃料消耗量 B 不可为零"))
-        elif self.b < Decimal("0"):
+        elif isinstance(self.b, Decimal) and self.b < Decimal("0"):
             issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message="锅炉燃料消耗量 B 不可为负值"))
 
-        if self.qnet_ar == Decimal("0"):
+        if isinstance(self.qnet_ar, Decimal) and self.qnet_ar == Decimal("0"):
             issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="收到基低位发热量 Qnet_ar 不可为零"))
-        elif self.qnet_ar < Decimal("0"):
+        elif isinstance(self.qnet_ar, Decimal) and self.qnet_ar < Decimal("0"):
             issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message="收到基低位发热量 Qnet_ar 不可为负值"))
+        return tuple(issues)
+
+    def _calculate(self) -> CalculationResult:
+        """执行正平衡锅炉热效率计算。"""
+        issues = self._validate_inputs()
 
         if issues:
             self.output.value = Decimal("NaN")

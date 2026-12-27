@@ -30,12 +30,17 @@ class Inventory(BaseIndicator):
             return Decimal("NaN")
         return self.Bsr - self.Bhy - self.Bys - self.Bcs - self.Btc + self.Bqc
 
-    def _calculate(self) -> CalculationResult:
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查库存量的各项输入不能为负数。"""
         issues = []
         for name in ("Bsr", "Bhy", "Bys", "Bcs", "Btc", "Bqc"):
             value = getattr(self, name)
-            if value is not None and value < Decimal("0"):
+            if isinstance(value, Decimal) and value < Decimal("0"):
                 issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
+        return tuple(issues)
+
+    def _calculate(self) -> CalculationResult:
+        issues = self._validate_inputs()
 
         value = self.calculate_inventory_quantity()
         self.output.unit = "t"

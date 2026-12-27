@@ -22,14 +22,19 @@ class TonnageClaim(BaseIndicator):
             return Decimal("NaN")
         return self.Bds / self.Bkd * Decimal("100")
 
-    def _calculate(self) -> CalculationResult:
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查索赔亏吨量和全部亏吨量边界。"""
         issues = []
         for name in ("Bds", "Bkd"):
             value = getattr(self, name)
-            if value is not None and value < Decimal("0"):
+            if isinstance(value, Decimal) and value < Decimal("0"):
                 issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
         if isinstance(self.Bkd, Decimal) and self.Bkd == Decimal("0"):
             issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="全部亏吨量 Bkd 不可为零"))
+        return tuple(issues)
+
+    def _calculate(self) -> CalculationResult:
+        issues = self._validate_inputs()
 
         value = self.calculate_tonnage_claim_rate()
         self.output.value = value

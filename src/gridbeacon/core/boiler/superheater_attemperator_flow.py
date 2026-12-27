@@ -13,6 +13,12 @@ class SuperheaterAttemperatorFlow(BaseIndicator):
         value = getattr(self, "dgj", None)
         return value if isinstance(value, Decimal) and not value.is_nan() else Decimal("NaN")
 
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        value = getattr(self, "dgj", None)
+        if isinstance(value, Decimal) and value < Decimal("0"):
+            return (Issue(category=ErrorCategory.NEGATIVE_VALUE, message="过热器减温水流量 dgj 不可为负值"),)
+        return ()
+
     def _calculate(self) -> CalculationResult:
         value = self.calculate_superheater_attemperator_flow()
         issues = ()

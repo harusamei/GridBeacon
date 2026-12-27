@@ -22,13 +22,17 @@ class InventoryCheckGainLoss(BaseIndicator):
             return Decimal("NaN")
         return self.Bpd - self.Bkc
 
-    def _calculate(self) -> CalculationResult:
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查盘点库存量和账面库存量不能为负数。"""
         issues = []
         for name in ("Bpd", "Bkc"):
             value = getattr(self, name)
-            if value is not None and value < Decimal("0"):
+            if isinstance(value, Decimal) and value < Decimal("0"):
                 issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
+        return tuple(issues)
 
+    def _calculate(self) -> CalculationResult:
+        issues = self._validate_inputs()
         value = self.calculate_gain_loss_quantity()
         self.output.unit = "t"
         self.output.description = "燃料盘点盈亏量"

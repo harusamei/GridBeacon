@@ -8,7 +8,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 from ..base import BaseIndicator
-from ..models import CalculationResult, ResultStatus
+from ..models import CalculationResult, ErrorCategory, Issue, ResultStatus
 
 
 class Consumption(BaseIndicator):
@@ -39,6 +39,15 @@ class Consumption(BaseIndicator):
         self.output.status = ResultStatus.OK
         self.output.issues = ()
         return self.output
+
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查各项燃料耗用量不能为负数。"""
+        issues = []
+        for name in ("bfd", "bgr", "bfs", "bth"):
+            value = getattr(self, name)
+            if isinstance(value, Decimal) and value < Decimal("0"):
+                issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
+        return tuple(issues)
 
 
 __all__ = ["Consumption"]

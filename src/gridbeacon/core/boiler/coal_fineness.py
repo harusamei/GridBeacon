@@ -20,7 +20,8 @@ class CoalFineness(BaseIndicator):
             return Decimal("NaN")
         return bxm / bxz * Decimal("100")
 
-    def _calculate(self) -> CalculationResult:
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查筛分质量、分母及筛上量不得超过总量。"""
         issues = []
         bxm = getattr(self, "Bxm", None)
         bxz = getattr(self, "Bxz", None)
@@ -32,7 +33,10 @@ class CoalFineness(BaseIndicator):
             issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message="煤粉筛分总质量 Bxz 不可为负值"))
         if isinstance(bxm, Decimal) and isinstance(bxz, Decimal) and bxm > bxz:
             issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message="筛上煤粉质量 Bxm 不得大于筛分总质量 Bxz"))
+        return tuple(issues)
 
+    def _calculate(self) -> CalculationResult:
+        issues = self._validate_inputs()
         value = self.calculate_coal_fineness()
         self.output.value = value
         self.output.unit = "%"

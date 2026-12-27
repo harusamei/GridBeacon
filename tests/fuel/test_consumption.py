@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from gridbeacon.core.fuel.consumption import Consumption
-from gridbeacon.core.models import DataQuality, ResultStatus
+from gridbeacon.core.models import ErrorCategory, ResultStatus
 
 
 class ConsumptionTest(unittest.TestCase):
@@ -63,11 +63,24 @@ class ConsumptionTest(unittest.TestCase):
     def test_consumption_validate_missing_required_inputs(self):
         consumption = Consumption()
 
-        data_quality, issues = consumption.validate_inputs({})
+        issues = consumption.validate_inputs({})
 
-        self.assertEqual(data_quality, DataQuality.INVALID)
+        self.assertEqual(len(issues), 4)
+        self.assertIn("bfd", issues[0].message)
+
+    def test_consumption_validate_negative_values(self):
+        consumption = Consumption()
+
+        issues = consumption.validate_inputs({
+            "bfd": Decimal("-100"),
+            "bgr": Decimal("30"),
+            "bfs": Decimal("20"),
+            "bth": Decimal("10"),
+        })
+
         self.assertEqual(len(issues), 1)
         self.assertIn("bfd", issues[0].message)
+        self.assertEqual(issues[0].category, ErrorCategory.NEGATIVE_VALUE)
 
 
 if __name__ == "__main__":

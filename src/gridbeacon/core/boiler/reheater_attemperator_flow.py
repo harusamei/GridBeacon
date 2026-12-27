@@ -13,14 +13,17 @@ class ReheaterAttemperatorFlow(BaseIndicator):
         value = getattr(self, "dzj", None)
         return value if isinstance(value, Decimal) and not value.is_nan() else Decimal("NaN")
 
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        value = getattr(self, "dzj", None)
+        if isinstance(value, Decimal) and value < Decimal("0"):
+            return (Issue(category=ErrorCategory.NEGATIVE_VALUE, message="再热器减温水流量 dzj 不可为负值"),)
+        return ()
+
     def _calculate(self) -> CalculationResult:
         value = self.calculate_reheater_attemperator_flow()
         issues = ()
         if value.is_nan():
             issues = (Issue(category=ErrorCategory.MISSING_DATA, message="再热器减温水流量 dzj 缺失或无效"),)
-        elif value < Decimal("0"):
-            issues = (Issue(category=ErrorCategory.NEGATIVE_VALUE, message="再热器减温水流量 dzj 不可为负值"),)
-            value = Decimal("NaN")
         self.output.value = value
         self.output.unit = "kg/h"
         self.output.description = "再热器减温水流量"

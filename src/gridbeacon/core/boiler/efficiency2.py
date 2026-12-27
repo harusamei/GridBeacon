@@ -425,6 +425,54 @@ class BoilerEfficiencyReverse(BaseIndicator):
         q6 = self.calculate_ash_slag_loss_percent()
         return self.calculate_efficiency_percent(q2, q3, q4, q5, q6)
 
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查反平衡热效率的数值边界，不检查缺失或类型。"""
+        issues: list[Issue] = []
+
+        qnet_ar = self._get_decimal("qnet_ar")
+        if qnet_ar is not None:
+            if qnet_ar < Decimal("0"):
+                issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message="收到基低位发热量不可为负值"))
+            elif qnet_ar == Decimal("0"):
+                issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="收到基低位发热量不可为零"))
+
+        q5 = self._get_decimal("q5")
+        if q5 is not None:
+            if q5 < Decimal("0"):
+                issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message="散热热损失率 q5 不可为负值"))
+            elif q5 > Decimal("100"):
+                issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message="散热热损失率 q5 须在 0～100 之间"))
+
+        for name in (
+            "alpha_y", "Har", "Mar", "dk", "CO", "CH4", "H2", "CmHn",
+            "Aar", "Clz", "Cfh", "lz_ratio", "fh_ratio",
+        ):
+            value = self._get_decimal(name)
+            if value is not None and value < Decimal("0"):
+                issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
+
+        for name in ("Clz", "Cfh"):
+            value = self._get_decimal(name)
+            if value is not None and value >= Decimal("100"):
+                issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message=f"输入 {name} 须小于 100"))
+
+        lz_ratio = self._get_decimal("lz_ratio")
+        fh_ratio = self._get_decimal("fh_ratio")
+        if lz_ratio is not None and fh_ratio is not None:
+            if lz_ratio + fh_ratio != Decimal("100"):
+                issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message="炉渣和飞灰灰量比例之和必须为 100%"))
+
+        for name in ("BL", "Bsz", "Qnet_sz"):
+            value = self._get_decimal(name)
+            if value is not None and value < Decimal("0"):
+                issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
+
+        bl = self._get_decimal("BL")
+        if bl is not None and bl == Decimal("0"):
+            issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="锅炉燃料累计消耗量 BL 不可为零"))
+
+        return tuple(issues)
+
     def _calculate(self) -> CalculationResult:
         """校验输入并执行反平衡锅炉热效率计算。"""
 
@@ -441,53 +489,7 @@ class BoilerEfficiencyReverse(BaseIndicator):
             )
             return self.output
 
-        qnet_ar = self._get_decimal("qnet_ar")
-        if qnet_ar is None:
-            issues.append(Issue(category=ErrorCategory.MISSING_DATA, message="收到基低位发热量缺失或无效"))
-        elif qnet_ar < Decimal("0"):
-            issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message="收到基低位发热量不可为负值"))
-        elif qnet_ar == Decimal("0"):
-            issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="收到基低位发热量不可为零"))
-
-        q5 = self._get_decimal("q5")
-        if q5 is None:
-            issues.append(Issue(category=ErrorCategory.MISSING_DATA, message="散热热损失率 q5 缺失或无效"))
-        elif q5 < Decimal("0"):
-            issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message="散热热损失率 q5 不可为负值"))
-        elif q5 > Decimal("100"):
-            issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message="散热热损失率 q5 须在 0～100 之间"))
-
-        for name in (
-            "alpha_y", "Har", "Mar", "dk", "CO", "CH4", "H2", "CmHn",
-            "Aar", "Clz", "Cfh", "lz_ratio", "fh_ratio",
-        ):
-            value = self._get_decimal(name)
-            if value is None:
-                issues.append(Issue(category=ErrorCategory.MISSING_DATA, message=f"输入 {name} 缺失或无效"))
-            elif value < Decimal("0"):
-                issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
-
-        for name in ("Clz", "Cfh"):
-            value = self._get_decimal(name)
-            if value is not None and value >= Decimal("100"):
-                issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message=f"输入 {name} 须小于 100"))
-
-        lz_ratio = self._get_decimal("lz_ratio")
-        fh_ratio = self._get_decimal("fh_ratio")
-        if lz_ratio is not None and fh_ratio is not None:
-            if lz_ratio + fh_ratio != Decimal("100"):
-                issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message="炉渣和飞灰灰量比例之和必须为 100%"))
-
-        for name in ("BL", "Bsz", "Qnet_sz"):
-            value = self._get_decimal(name)
-            if value is None:
-                issues.append(Issue(category=ErrorCategory.MISSING_DATA, message=f"输入 {name} 缺失或无效"))
-            elif value < Decimal("0"):
-                issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
-
-        bl = self._get_decimal("BL")
-        if bl is not None and bl == Decimal("0"):
-            issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="锅炉燃料累计消耗量 BL 不可为零"))
+        issues = list(self._validate_inputs())
 
         if issues:
             self.output.value = Decimal("NaN")

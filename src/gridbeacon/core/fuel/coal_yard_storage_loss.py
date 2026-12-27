@@ -22,7 +22,8 @@ class CoalYardStorageLoss(BaseIndicator):
             return Decimal("NaN")
         return self.Bcs / self.Bkc * Decimal("100")
 
-    def _calculate(self) -> CalculationResult:
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查存损量及实际库存量分母边界。"""
         issues = []
         if isinstance(self.Bcs, Decimal) and self.Bcs < Decimal("0"):
             issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message="燃煤存损数量 Bcs 不可为负值"))
@@ -30,7 +31,10 @@ class CoalYardStorageLoss(BaseIndicator):
             issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="实际库存燃煤量 Bkc 不可为零"))
         elif isinstance(self.Bkc, Decimal) and self.Bkc < Decimal("0"):
             issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message="实际库存燃煤量 Bkc 不可为负值"))
+        return tuple(issues)
 
+    def _calculate(self) -> CalculationResult:
+        issues = self._validate_inputs()
         value = self.calculate_storage_loss_rate()
         self.output.unit = "%"
         self.output.description = "煤场存损率"

@@ -15,14 +15,17 @@ class MainSteamFlow(BaseIndicator):
             return Decimal("NaN")
         return value
 
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        value = getattr(self, "d", None)
+        if isinstance(value, Decimal) and value < Decimal("0"):
+            return (Issue(category=ErrorCategory.NEGATIVE_VALUE, message="锅炉主蒸汽流量 d 不可为负值"),)
+        return ()
+
     def _calculate(self) -> CalculationResult:
         value = self.calculate_main_steam_flow()
         issues = ()
         if value.is_nan():
             issues = (Issue(category=ErrorCategory.MISSING_DATA, message="锅炉主蒸汽流量 d 缺失或无效"),)
-        elif value < Decimal("0"):
-            issues = (Issue(category=ErrorCategory.NEGATIVE_VALUE, message="锅炉主蒸汽流量 d 不可为负值"),)
-            value = Decimal("NaN")
         self.output.value = value
         self.output.unit = "kg/h"
         self.output.description = "锅炉主蒸汽流量"

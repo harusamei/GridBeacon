@@ -61,7 +61,7 @@ class CalculationResult:
     indicator_id: str
     value: Decimal = Decimal("NaN")
     unit: str = ""
-    description: str | None = None
+    description: str = ""
     status: ResultStatus = ResultStatus.PENDING_CONFIRMATION
     issues: tuple[Issue, ...] = ()
     period_start: datetime | None = None
@@ -74,3 +74,4 @@ class CalculationResult:
         if self.value.is_nan():
             return "NaN"
         return format(self.value, ".2f")
+

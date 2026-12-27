@@ -15,6 +15,7 @@ from .models import (
     Readiness,
     ResultStatus,
 )
+from .utils import normalize_decimal_values
 
 __all__ = [
     "BaseIndicator",
@@ -23,10 +24,10 @@ __all__ = [
     "InputSpec",
     "get_definition",
     "CalculationResult",
-    "DataQuality",
     "ErrorCategory",
     "Granularity",
     "Issue",
     "Readiness",
     "ResultStatus",
+    "normalize_decimal_values",
 ]

@@ -24,14 +24,19 @@ class IncomingUnitPrice(BaseIndicator):
             return Decimal("NaN")
         return (self.Km + self.Ky + self.Kz) / self.Bb
 
-    def _calculate(self) -> CalculationResult:
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查费用和标准煤量边界。"""
         issues = []
         for name in ("Km", "Ky", "Kz", "Bb"):
             value = getattr(self, name)
-            if value is not None and value < Decimal("0"):
+            if isinstance(value, Decimal) and value < Decimal("0"):
                 issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
         if isinstance(self.Bb, Decimal) and self.Bb == Decimal("0"):
             issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="入厂标准煤量 Bb 不可为零"))
+        return tuple(issues)
+
+    def _calculate(self) -> CalculationResult:
+        issues = self._validate_inputs()
 
         value = self.calculate_incoming_unit_price()
         self.output.value = value

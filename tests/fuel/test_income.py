@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from gridbeacon.core.fuel.income import Income
-from gridbeacon.core.models import DataQuality, ResultStatus
+from gridbeacon.core.models import ErrorCategory, ResultStatus
 
 
 class IncomeTest(unittest.TestCase):
@@ -67,12 +67,30 @@ class IncomeTest(unittest.TestCase):
 
     def test_income_validate_missing_required_inputs(self):
         income = Income()
-        
-        data_quality, issues = income.validate_inputs({})
 
-        self.assertEqual(data_quality, DataQuality.INVALID)
+        issues = income.validate_inputs({})
+
+        self.assertEqual(len(issues), 7)
+        self.assertIn("bdh", issues[0].message)
+
+    def test_income_validate_negative_values(self):
+        income = Income()
+
+        inputs = {
+            "bdh": Decimal("-10"),
+            "bzj": Decimal("20"),
+            "bdf": Decimal("30"),
+            "bdl": Decimal("40"),
+            "bsc": Decimal("50"),
+            "bjw": Decimal("60"),
+            "bqt": Decimal("70"),
+        }
+
+        issues = income.validate_inputs(inputs)
+
         self.assertEqual(len(issues), 1)
         self.assertIn("bdh", issues[0].message)
+        self.assertEqual(issues[0].category, ErrorCategory.NEGATIVE_VALUE)
 
 
 if __name__ == "__main__":

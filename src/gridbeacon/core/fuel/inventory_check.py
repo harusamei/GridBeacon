@@ -20,6 +20,12 @@ class InventoryCheck(BaseIndicator):
             return Decimal("NaN")
         return self.Bpd
 
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查盘点库存量不能为负数。"""
+        if isinstance(self.Bpd, Decimal) and self.Bpd < Decimal("0"):
+            return (Issue(category=ErrorCategory.NEGATIVE_VALUE, message="燃料盘点库存量 Bpd 不可为负值"),)
+        return ()
+
     def _calculate(self) -> CalculationResult:
         issues = []
         if isinstance(self.Bpd, Decimal) and self.Bpd < Decimal("0"):

@@ -13,14 +13,17 @@ class FlueTemperature(BaseIndicator):
         value = getattr(self, "tpy", None)
         return value if isinstance(value, Decimal) and not value.is_nan() else Decimal("NaN")
 
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        value = getattr(self, "tpy", None)
+        if isinstance(value, Decimal) and value < Decimal("-273.15"):
+            return (Issue(category=ErrorCategory.OUT_OF_RANGE, message="排烟温度低于绝对零度"),)
+        return ()
+
     def _calculate(self) -> CalculationResult:
         value = self.calculate_flue_temperature()
         issues = ()
         if value.is_nan():
             issues = (Issue(category=ErrorCategory.MISSING_DATA, message="排烟温度 tpy 缺失或无效"),)
-        elif value < Decimal("-273.15"):
-            issues = (Issue(category=ErrorCategory.OUT_OF_RANGE, message="排烟温度低于绝对零度"),)
-            value = Decimal("NaN")
         self.output.value = value
         self.output.unit = "℃"
         self.output.description = "排烟温度"

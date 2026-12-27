@@ -7,7 +7,6 @@ Indicator classes use ``definition`` to validate and describe their inputs.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from types import MappingProxyType
@@ -19,11 +18,11 @@ from .models import Readiness
 @dataclass(frozen=True)
 class InputSpec:
     """Description of one named indicator input."""
-    description: str
-    unit: str
+    description: str = ""
+    unit: str | None = None
     required: bool = True
     value_type: type[Any] = Decimal
-    default: Any | None = None
+    default: Any | None = None # required inputs have no default, optional inputs may have a default value
 
 
 @dataclass(frozen=True)
@@ -34,12 +33,6 @@ class IndicatorDefinition:
     name: str
     inputs: dict[str, InputSpec]
     readiness: Readiness = Readiness.FORMULA_PENDING
-
-    def validate_inputs(self, inputs: Mapping[str, Any]) -> tuple[str, ...]:
-        """Return missing required input names without performing a calculation."""
-        missing = tuple(name for name, spec in self.inputs.items() if spec.required and name not in inputs)
-        return missing
-    
 
 DEFINITIONS = MappingProxyType(
     {
@@ -483,95 +476,89 @@ DEFINITIONS = MappingProxyType(
             readiness=Readiness.READY,
         ),
         # ===== Boiler auxiliary indicators (5.1～5.11) =====
-        "boiler_aux.ind_fan": IndicatorDefinition(
-            indicator_id="boiler_aux.ind_fan",
-            name="引风机单耗、耗电率",
+        "boiler_aux.ind_fan_1": IndicatorDefinition(
+            indicator_id="boiler_aux.ind_fan_1",
+            name="引风机单耗",
             inputs={
                 "Wyf": InputSpec(description="统计期内引风机消耗的电量", unit="kW·h"),
                 "DL": InputSpec(description="统计期内主蒸汽流量累计值", unit="t"),
-                "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h"),
             },
-            readiness=Readiness.FORMULA_PENDING,
+            readiness=Readiness.READY,
         ),
-        "boiler_aux.sf_fan": IndicatorDefinition(
-            indicator_id="boiler_aux.sf_fan",
-            name="送风机单耗、耗电率",
+        "boiler_aux.ind_fan_2": IndicatorDefinition(
+            indicator_id="boiler_aux.ind_fan_2",
+            name="引风机耗电率",
             inputs={
-                "Wsf": InputSpec(description="统计期内送风机消耗的电量", unit="kW·h"),
-                "DL": InputSpec(description="统计期内主蒸汽流量累计值", unit="t"),
+                "Wyf": InputSpec(description="统计期内引风机消耗的电量", unit="kW·h"),
                 "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h"),
             },
-            readiness=Readiness.FORMULA_PENDING,
+            readiness=Readiness.READY,
         ),
-        "boiler_aux.pf_fan": IndicatorDefinition(
-            indicator_id="boiler_aux.pf_fan",
-            name="一次风机（排粉机）单耗、耗电率",
-            inputs={
-                "Wpf": InputSpec(description="统计期内一次风机（排粉机）消耗的电量", unit="kW·h"),
-                "Bm": InputSpec(description="统计期内磨制煤量", unit="t"),
-                "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h"),
-            },
-            readiness=Readiness.FORMULA_PENDING,
+        "boiler_aux.sf_fan_1": IndicatorDefinition(
+            indicator_id="boiler_aux.sf_fan_1", name="送风机单耗",
+            inputs={"Wsf": InputSpec(description="统计期内送风机消耗的电量", unit="kW·h"), "DL": InputSpec(description="统计期内主蒸汽流量累计值", unit="t")},
+            readiness=Readiness.READY,
         ),
-        "boiler_aux.mf_fan": IndicatorDefinition(
-            indicator_id="boiler_aux.mf_fan",
-            name="密封风机单耗、耗电率",
-            inputs={
-                "Wmf": InputSpec(description="统计期内密封风机消耗的电量", unit="kW·h"),
-                "Bm": InputSpec(description="统计期内磨制煤量", unit="t"),
-                "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h"),
-            },
-            readiness=Readiness.FORMULA_PENDING,
+        "boiler_aux.sf_fan_2": IndicatorDefinition(
+            indicator_id="boiler_aux.sf_fan_2", name="送风机耗电率",
+            inputs={"Wsf": InputSpec(description="统计期内送风机消耗的电量", unit="kW·h"), "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h")},
+            readiness=Readiness.READY,
         ),
-        "boiler_aux.mm": IndicatorDefinition(
-            indicator_id="boiler_aux.mm",
-            name="磨煤机单耗、耗电率",
-            inputs={
-                "Wmm": InputSpec(description="统计期内磨煤机消耗的电量", unit="kW·h"),
-                "Bm": InputSpec(description="统计期内磨制煤量", unit="t"),
-                "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h"),
-            },
-            readiness=Readiness.FORMULA_PENDING,
+        "boiler_aux.pf_fan_1": IndicatorDefinition(
+            indicator_id="boiler_aux.pf_fan_1", name="一次风机（排粉机）单耗",
+            inputs={"Wpf": InputSpec(description="统计期内一次风机（排粉机）消耗的电量", unit="kW·h"), "Bm": InputSpec(description="统计期内磨制煤量", unit="t")}, readiness=Readiness.READY,
         ),
-        "boiler_aux.gm": IndicatorDefinition(
-            indicator_id="boiler_aux.gm",
-            name="给煤机单耗、耗电率",
-            inputs={
-                "Wgm": InputSpec(description="统计期内给煤机消耗的电量", unit="kW·h"),
-                "Bm": InputSpec(description="统计期内磨制煤量", unit="t"),
-                "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h"),
-            },
-            readiness=Readiness.FORMULA_PENDING,
+        "boiler_aux.pf_fan_2": IndicatorDefinition(
+            indicator_id="boiler_aux.pf_fan_2", name="一次风机（排粉机）耗电率",
+            inputs={"Wpf": InputSpec(description="统计期内一次风机（排粉机）消耗的电量", unit="kW·h"), "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h")}, readiness=Readiness.READY,
         ),
-        "boiler_aux.zf": IndicatorDefinition(
-            indicator_id="boiler_aux.zf",
-            name="制粉系统单耗、耗电率",
-            inputs={
-                "Wzf": InputSpec(description="统计期内制粉系统消耗的电量", unit="kW·h"),
-                "Bm": InputSpec(description="统计期内磨制煤量", unit="t"),
-                "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h"),
-            },
-            readiness=Readiness.FORMULA_PENDING,
+        "boiler_aux.mf_fan_1": IndicatorDefinition(
+            indicator_id="boiler_aux.mf_fan_1", name="密封风机单耗",
+            inputs={"Wmf": InputSpec(description="统计期内密封风机消耗的电量", unit="kW·h"), "Bm": InputSpec(description="统计期内磨制煤量", unit="t")}, readiness=Readiness.READY,
         ),
-        "boiler_aux.lx": IndicatorDefinition(
-            indicator_id="boiler_aux.lx",
-            name="炉水循环泵单耗、耗电率",
-            inputs={
-                "Wlx": InputSpec(description="统计期内炉水循环泵消耗的电量", unit="kW·h"),
-                "DL": InputSpec(description="统计期内锅炉主蒸汽流量累计值", unit="t"),
-                "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h"),
-            },
-            readiness=Readiness.FORMULA_PENDING,
+        "boiler_aux.mf_fan_2": IndicatorDefinition(
+            indicator_id="boiler_aux.mf_fan_2", name="密封风机耗电率",
+            inputs={"Wmf": InputSpec(description="统计期内密封风机消耗的电量", unit="kW·h"), "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h")}, readiness=Readiness.READY,
         ),
-        "boiler_aux.ch": IndicatorDefinition(
-            indicator_id="boiler_aux.ch",
-            name="除灰、除尘系统单耗、耗电率",
-            inputs={
-                "Wch": InputSpec(description="统计期内除灰、除尘系统消耗的电量", unit="kW·h"),
-                "Bm": InputSpec(description="统计期内燃烧原煤量", unit="t"),
-                "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h"),
-            },
-            readiness=Readiness.POLICY_PENDING,
+        "boiler_aux.mm_1": IndicatorDefinition(
+            indicator_id="boiler_aux.mm_1", name="磨煤机单耗",
+            inputs={"Wmm": InputSpec(description="统计期内磨煤机消耗的电量", unit="kW·h"), "Bm": InputSpec(description="统计期内磨制煤量", unit="t")}, readiness=Readiness.READY,
+        ),
+        "boiler_aux.mm_2": IndicatorDefinition(
+            indicator_id="boiler_aux.mm_2", name="磨煤机耗电率",
+            inputs={"Wmm": InputSpec(description="统计期内磨煤机消耗的电量", unit="kW·h"), "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h")}, readiness=Readiness.READY,
+        ),
+        "boiler_aux.gm_1": IndicatorDefinition(
+            indicator_id="boiler_aux.gm_1", name="给煤机单耗",
+            inputs={"Wgm": InputSpec(description="统计期内给煤机消耗的电量", unit="kW·h"), "Bm": InputSpec(description="统计期内磨制煤量", unit="t")}, readiness=Readiness.READY,
+        ),
+        "boiler_aux.gm_2": IndicatorDefinition(
+            indicator_id="boiler_aux.gm_2", name="给煤机耗电率",
+            inputs={"Wgm": InputSpec(description="统计期内给煤机消耗的电量", unit="kW·h"), "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h")}, readiness=Readiness.READY,
+        ),
+        "boiler_aux.zf_1": IndicatorDefinition(
+            indicator_id="boiler_aux.zf_1", name="制粉系统单耗",
+            inputs={"Wzf": InputSpec(description="统计期内制粉系统消耗的电量", unit="kW·h"), "Bm": InputSpec(description="统计期内磨制煤量", unit="t")}, readiness=Readiness.READY,
+        ),
+        "boiler_aux.zf_2": IndicatorDefinition(
+            indicator_id="boiler_aux.zf_2", name="制粉系统耗电率",
+            inputs={"Wzf": InputSpec(description="统计期内制粉系统消耗的电量", unit="kW·h"), "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h")}, readiness=Readiness.READY,
+        ),
+        "boiler_aux.lx_1": IndicatorDefinition(
+            indicator_id="boiler_aux.lx_1", name="炉水循环泵单耗",
+            inputs={"Wlx": InputSpec(description="统计期内炉水循环泵消耗的电量", unit="kW·h"), "DL": InputSpec(description="统计期内锅炉主蒸汽流量累计值", unit="t")}, readiness=Readiness.READY,
+        ),
+        "boiler_aux.lx_2": IndicatorDefinition(
+            indicator_id="boiler_aux.lx_2", name="炉水循环泵耗电率",
+            inputs={"Wlx": InputSpec(description="统计期内炉水循环泵消耗的电量", unit="kW·h"), "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h")}, readiness=Readiness.READY,
+        ),
+        "boiler_aux.ch_1": IndicatorDefinition(
+            indicator_id="boiler_aux.ch_1", name="除灰、除尘系统单耗",
+            inputs={"Wch": InputSpec(description="统计期内除灰、除尘系统消耗的电量", unit="kW·h"), "Bm": InputSpec(description="统计期内燃烧原煤量", unit="t")}, readiness=Readiness.READY,
+        ),
+        "boiler_aux.ch_2": IndicatorDefinition(
+            indicator_id="boiler_aux.ch_2", name="除灰、除尘系统耗电率",
+            inputs={"Wch": InputSpec(description="统计期内除灰、除尘系统消耗的电量", unit="kW·h"), "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h")}, readiness=Readiness.READY,
         ),
         "boiler_aux.tl": IndicatorDefinition(
             indicator_id="boiler_aux.tl",
@@ -580,7 +567,7 @@ DEFINITIONS = MappingProxyType(
                 "Wtl": InputSpec(description="统计期内脱硫设备总耗电量", unit="kW·h"),
                 "Wf": InputSpec(description="相关机组统计期内发电量", unit="kW·h"),
             },
-            readiness=Readiness.FORMULA_PENDING,
+            readiness=Readiness.READY,
         ),
         "boiler_aux.sootblower": IndicatorDefinition(
             indicator_id="boiler_aux.sootblower",
@@ -589,7 +576,99 @@ DEFINITIONS = MappingProxyType(
                 "Nzc": InputSpec(description="统计期内吹灰器正常投入台次", unit="台次"),
                 "Nyc": InputSpec(description="统计期内吹灰器应投入台次", unit="台次"),
             },
-            readiness=Readiness.FORMULA_PENDING,
+            readiness=Readiness.READY,
+        ),
+        # ===== Turbine indicators (6.1～6.11) =====
+        "turbine.main_steam_flow": IndicatorDefinition(
+            indicator_id="turbine.main_steam_flow",
+            name="汽轮机主蒸汽流量",
+            inputs={
+                "Dzq": InputSpec(description="进入汽轮机的主蒸汽流量；单值或多路元组", unit="kg/h", value_type=object),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.main_steam_pressure": IndicatorDefinition(
+            indicator_id="turbine.main_steam_pressure",
+            name="汽轮机主蒸汽压力",
+            inputs={
+                "pzq": InputSpec(description="汽轮机进口主蒸汽压力；单值或多路元组", unit="MPa", value_type=object),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.main_steam_temperature": IndicatorDefinition(
+            indicator_id="turbine.main_steam_temperature",
+            name="汽轮机主蒸汽温度",
+            inputs={
+                "tzq": InputSpec(description="汽轮机进口主蒸汽温度；单值或多路元组", unit="℃", value_type=object),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.reheat_pressure": IndicatorDefinition(
+            indicator_id="turbine.reheat_pressure",
+            name="汽轮机再热蒸汽压力",
+            inputs={
+                "pzr": InputSpec(description="汽轮机中压缸进口再热蒸汽压力；单值或多路元组", unit="MPa", value_type=object),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.reheat_temperature": IndicatorDefinition(
+            indicator_id="turbine.reheat_temperature",
+            name="汽轮机再热蒸汽温度",
+            inputs={
+                "tzr": InputSpec(description="汽轮机中压缸进口再热蒸汽温度；单值或多路元组", unit="℃", value_type=object),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.reheat_pressure_loss": IndicatorDefinition(
+            indicator_id="turbine.reheat_pressure_loss",
+            name="再热蒸汽压损率",
+            inputs={
+                "plzr": InputSpec(description="高压缸排汽压力", unit="MPa"),
+                "pzr": InputSpec(description="汽轮机再热蒸汽压力", unit="MPa"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.final_feedwater_temp": IndicatorDefinition(
+            indicator_id="turbine.final_feedwater_temp",
+            name="最终给水温度",
+            inputs={
+                "tgs": InputSpec(description="汽轮机高压给水加热系统大旁路后的最终给水温度", unit="℃"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.final_feedwater_flow": IndicatorDefinition(
+            indicator_id="turbine.final_feedwater_flow",
+            name="最终给水流量",
+            inputs={
+                "Dgs": InputSpec(description="高压给水加热系统大旁路后主给水管道流量；单值或多路元组", unit="kg/h", value_type=object),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.condenser_vacuum": IndicatorDefinition(
+            indicator_id="turbine.condenser_vacuum",
+            name="凝汽器真空度",
+            inputs={
+                "pby": InputSpec(description="汽轮机背压（绝对压力）", unit="kPa"),
+                "pdq": InputSpec(description="当地大气压", unit="kPa"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.exhaust_temperature": IndicatorDefinition(
+            indicator_id="turbine.exhaust_temperature",
+            name="排汽温度",
+            inputs={
+                "tpx": InputSpec(description="通过凝汽器喉部的排汽温度；单值或多点元组", unit="℃", value_type=object),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.vacuum_seal": IndicatorDefinition(
+            indicator_id="turbine.vacuum_seal",
+            name="真空系统严密性",
+            inputs={
+                "vacuum_drop": InputSpec(description="后5min机组真空下降值", unit="Pa"),
+                "test_time": InputSpec(description="真空下降试验时间；后5min平均时可取5min", unit="min"),
+            },
+            readiness=Readiness.READY,
         ),
     }
 )

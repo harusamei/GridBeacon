@@ -22,13 +22,17 @@ class IncomingHeatDiff(BaseIndicator):
             return Decimal("NaN")
         return self.Qrc - self.Qrl
 
-    def _calculate(self) -> CalculationResult:
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查入厂煤和入炉煤发热量不能为负数。"""
         issues = []
         for name in ("Qrc", "Qrl"):
             value = getattr(self, name)
-            if value is not None and value < Decimal("0"):
+            if isinstance(value, Decimal) and value < Decimal("0"):
                 issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
+        return tuple(issues)
 
+    def _calculate(self) -> CalculationResult:
+        issues = self._validate_inputs()
         value = self.calculate_heat_difference()
         self.output.value = value
         self.output.unit = "kJ/kg"

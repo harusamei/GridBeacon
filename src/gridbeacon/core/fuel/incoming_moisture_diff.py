@@ -24,14 +24,19 @@ class IncomingMoistureDiff(BaseIndicator):
             return Decimal("NaN")
         return self.Mrc - self.Mrl
 
-    def _calculate(self) -> CalculationResult:
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查入厂煤和入炉煤水分应在 0～100 之间。"""
         issues = []
         for name in ("Mrc", "Mrl"):
             value = getattr(self, name)
-            if value is not None and value < Decimal("0"):
+            if isinstance(value, Decimal) and value < Decimal("0"):
                 issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
-            if value is not None and value > Decimal("100"):
+            if isinstance(value, Decimal) and value > Decimal("100"):
                 issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message=f"输入 {name} 须在 0～100 之间"))
+        return tuple(issues)
+
+    def _calculate(self) -> CalculationResult:
+        issues = self._validate_inputs()
 
         value = self.calculate_moisture_difference()
         self.output.value = value

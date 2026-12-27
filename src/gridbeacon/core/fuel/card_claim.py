@@ -22,14 +22,19 @@ class CardClaim(BaseIndicator):
             return Decimal("NaN")
         return self.Jsk / self.Jyk * Decimal("100")
 
-    def _calculate(self) -> CalculationResult:
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查实际索回和应索回金额边界。"""
         issues = []
         for name in ("Jsk", "Jyk"):
             value = getattr(self, name)
-            if value is not None and value < Decimal("0"):
+            if isinstance(value, Decimal) and value < Decimal("0"):
                 issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
         if isinstance(self.Jyk, Decimal) and self.Jyk == Decimal("0"):
             issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="应索回金额 Jyk 不可为零"))
+        return tuple(issues)
+
+    def _calculate(self) -> CalculationResult:
+        issues = self._validate_inputs()
 
         value = self.calculate_card_claim_rate()
         self.output.value = value

@@ -9,7 +9,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 from ..base import BaseIndicator
-from ..models import CalculationResult, ResultStatus
+from ..models import CalculationResult, ErrorCategory, Issue, ResultStatus
 
 
 class Income(BaseIndicator):
@@ -19,6 +19,22 @@ class Income(BaseIndicator):
 
     def __init__(self) -> None:
         super().__init__()
+
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """验证输入变量是否符合要求。"""
+
+        issues = []
+        for name in ("bdh", "bzj", "bdf", "bdl", "bsc", "bjw", "bqt"):
+            value = getattr(self, name)
+            if value is not None and value < Decimal("0"):
+                issues.append(
+                    Issue(
+                        category=ErrorCategory.NEGATIVE_VALUE,
+                        message=f"输入变量 {name} 不应为负数",
+                    )
+                )
+
+        return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
         """按公式（1）汇总七项燃料到货量。"""

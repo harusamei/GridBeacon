@@ -31,17 +31,21 @@ class TransportConsumption(BaseIndicator):
             return Decimal("NaN")
         return self.Dsl / self.Dzf * Decimal("100")
 
-    def _calculate(self) -> CalculationResult:
+    def _validate_inputs(self) -> tuple[Issue, ...]:
+        """检查输煤系统用电量、入炉量和发电量边界。"""
         issues = []
         for name in ("Dsl", "Brl", "Dzf"):
             value = getattr(self, name)
-            if value is not None and value < Decimal("0"):
+            if isinstance(value, Decimal) and value < Decimal("0"):
                 issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
         if isinstance(self.Brl, Decimal) and self.Brl == Decimal("0"):
             issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="入炉原煤（油）总量 Brl 不可为零"))
         if isinstance(self.Dzf, Decimal) and self.Dzf == Decimal("0"):
             issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="全厂发电量 Dzf 不可为零"))
+        return tuple(issues)
 
+    def _calculate(self) -> CalculationResult:
+        issues = self._validate_inputs()
         value = self.calculate_transport_consumption()
         self.output.value = value
         self.output.unit = "kW·h/t"
