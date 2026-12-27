@@ -32,18 +32,12 @@ class InventoryCheckGainLoss(BaseIndicator):
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
         value = self.calculate_gain_loss_quantity()
         self.output.unit = "t"
         self.output.description = "燃料盘点盈亏量"
-        if issues:
-            self.output.value = Decimal("NaN")
-            self.output.status = ResultStatus.INVALID_INPUT
-            self.output.issues = tuple(issues)
-        else:
-            self.output.value = value
-            self.output.status = ResultStatus.OK
-            self.output.issues = ()
+        self.output.value = value
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         return self.output
 
 

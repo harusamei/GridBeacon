@@ -39,18 +39,12 @@ class APHLeakage(BaseIndicator):
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
-        
-        if not issues:
-            value = self.calculate_aph_leakage(getattr(self, "O2_rk"), getattr(self, "O2_ck"))
-            if value.is_nan():
-                issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message="出口过量空气系数不得小于入口过量空气系数"))
-
-        self.output.value = value if not issues else Decimal("NaN")
+        value = self.calculate_aph_leakage(getattr(self, "O2_rk"), getattr(self, "O2_ck"))
+        self.output.value = value
         self.output.unit = "%"
         self.output.description = "空气预热器漏风率"
-        self.output.status = ResultStatus.OK if not issues else ResultStatus.INVALID_INPUT
-        self.output.issues = tuple(issues)
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         return self.output
 
 

@@ -34,18 +34,12 @@ class QualityMismatch(BaseIndicator):
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
         value = self.calculate_quality_mismatch_rate()
         self.output.value = value
         self.output.unit = "%"
         self.output.description = "煤炭质级不符率"
-        if issues:
-            self.output.value = Decimal("NaN")
-            self.output.status = ResultStatus.INVALID_INPUT
-            self.output.issues = tuple(issues)
-        else:
-            self.output.status = ResultStatus.OK
-            self.output.issues = ()
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         return self.output
 
 

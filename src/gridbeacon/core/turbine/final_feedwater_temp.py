@@ -21,11 +21,10 @@ class FinalFeedwaterTemperature(BaseIndicator):
         return ()
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
-        value = Decimal("NaN") if issues else self.calculate_temperature()
+        value = self.calculate_temperature()
         self.output.value = value
-        self.output.status = ResultStatus.INVALID_INPUT if issues else ResultStatus.OK
-        self.output.issues = tuple(issues)
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         self.output.unit = "℃"
         self.output.description = "最终给水温度"
         return self.output

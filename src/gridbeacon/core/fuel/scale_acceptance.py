@@ -38,18 +38,12 @@ class ScaleAcceptance(BaseIndicator):
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
         value = self.calculate_scale_acceptance_rate()
         self.output.value = value
         self.output.unit = "%"
         self.output.description = "皮带秤校验合格率"
-        if issues:
-            self.output.value = Decimal("NaN")
-            self.output.status = ResultStatus.INVALID_INPUT
-            self.output.issues = tuple(issues)
-        else:
-            self.output.status = ResultStatus.OK
-            self.output.issues = ()
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         return self.output
 
 

@@ -45,18 +45,12 @@ class TransportConsumption(BaseIndicator):
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
         value = self.calculate_transport_consumption()
         self.output.value = value
         self.output.unit = "kW·h/t"
         self.output.description = "输煤（油）单耗"
-        if issues:
-            self.output.value = Decimal("NaN")
-            self.output.status = ResultStatus.INVALID_INPUT
-            self.output.issues = tuple(issues)
-        else:
-            self.output.status = ResultStatus.OK
-            self.output.issues = ()
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         return self.output
 
 

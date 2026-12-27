@@ -36,19 +36,12 @@ class IncomingUnitPrice(BaseIndicator):
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
-
         value = self.calculate_incoming_unit_price()
         self.output.value = value
         self.output.unit = "元/t标煤"
         self.output.description = "入厂标煤单价"
-        if issues:
-            self.output.value = Decimal("NaN")
-            self.output.status = ResultStatus.INVALID_INPUT
-            self.output.issues = tuple(issues)
-        else:
-            self.output.status = ResultStatus.OK
-            self.output.issues = ()
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         return self.output
 
 

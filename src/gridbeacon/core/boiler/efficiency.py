@@ -95,15 +95,6 @@ class BoilerEfficiency(BaseIndicator):
 
     def _calculate(self) -> CalculationResult:
         """执行正平衡锅炉热效率计算。"""
-        issues = self._validate_inputs()
-
-        if issues:
-            self.output.value = Decimal("NaN")
-            self.output.unit = "%"
-            self.output.status = ResultStatus.INVALID_INPUT
-            self.output.issues = tuple(issues)
-            return self.output
-
         efficiency = self.calculate_efficiency_percent()
         self.output.value = efficiency
         self.output.unit = "%"

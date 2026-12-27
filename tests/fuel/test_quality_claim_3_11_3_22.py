@@ -75,11 +75,11 @@ class FuelIndicators311322Test(unittest.TestCase):
 
     def test_transport_consumption_formula_24_and_25(self):
         indicator = TransportConsumption()
-        indicator.validate_inputs({"Dsl": Decimal("500"), "Brl": Decimal("1000"), "Dzf": Decimal("50000")})
+        inputs = {"Dsl": Decimal("500"), "Brl": Decimal("1000"), "Dzf": Decimal("50000")}
+        result = indicator.calculate(inputs)
+        self.assertEqual(result.status, ResultStatus.OK)
         self.assertEqual(indicator.calculate_transport_consumption(), Decimal("0.5"))
         self.assertEqual(indicator.calculate_transport_power_rate(), Decimal("1"))
-        result = indicator.calculate({"Dsl": Decimal("500"), "Brl": Decimal("1000"), "Dzf": Decimal("50000")})
-        self.assertEqual(result.status, ResultStatus.OK)
         self.assertEqual(result.value, Decimal("0.5"))
 
     def test_sampling_utilization_formula_26(self):

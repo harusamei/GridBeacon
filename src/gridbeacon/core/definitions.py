@@ -670,6 +670,495 @@ DEFINITIONS = MappingProxyType(
             },
             readiness=Readiness.READY,
         ),
+        "turbine.average_load": IndicatorDefinition(
+            indicator_id="turbine.average_load",
+            name="机组平均负荷",
+            inputs={
+                "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h"),
+                "h": InputSpec(description="统计期内机组运行小时", unit="h"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.steam_rate": IndicatorDefinition(
+            indicator_id="turbine.steam_rate",
+            name="汽耗率",
+            inputs={
+                "DL": InputSpec(description="统计期内主蒸汽流量累计值", unit="t"),
+                "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.reheat_heat_consumption": IndicatorDefinition(
+            indicator_id="turbine.reheat_heat_consumption",
+            name="再热机组热耗量",
+            inputs={
+                "Dgs": InputSpec(description="最终给水流量", unit="kg/h"),
+                "hgs": InputSpec(description="最终给水焓值", unit="kJ/kg"),
+                "hzq": InputSpec(description="汽轮机主蒸汽焓值", unit="kJ/kg"),
+                "Dbl": InputSpec(description="炉侧不明泄漏量", unit="kg/h", required=False, default=Decimal("0")),
+                "Dml": InputSpec(description="锅炉明漏量", unit="kg/h", required=False, default=Decimal("0")),
+                "Dsl": InputSpec(description="汽包水位变化当量", unit="kg/h", required=False, default=Decimal("0")),
+                "Dgj": InputSpec(description="过热器减温水流量", unit="kg/h", required=False, default=Decimal("0")),
+                "hgj": InputSpec(description="过热器减温水焓值", unit="kJ/kg", required=False, default=Decimal("0")),
+                "Dlzr": InputSpec(description="冷再热蒸汽流量", unit="kg/h"),
+                "hlzr": InputSpec(description="冷再热蒸汽焓值", unit="kJ/kg"),
+                "hzr": InputSpec(description="汽轮机再热蒸汽焓值", unit="kJ/kg"),
+                "Dzj": InputSpec(description="再热器减温水流量", unit="kg/h", required=False, default=Decimal("0")),
+                "hzj": InputSpec(description="再热器减温水焓值", unit="kJ/kg", required=False, default=Decimal("0")),
+                "Dgl": InputSpec(description="高压门杆漏汽量", unit="kg/h", required=False, default=Decimal("0")),
+                "Dgn": InputSpec(description="高压缸前后轴封漏汽量", unit="kg/h", required=False, default=Decimal("0")),
+                "Dhe": InputSpec(description="高压缸抽汽至高压加热器汽量", unit="kg/h", required=False, default=Decimal("0")),
+                "Dx": InputSpec(description="高压缸漏至中压缸漏汽量", unit="kg/h", required=False, default=Decimal("0")),
+                "Dzqt": InputSpec(description="冷段再热蒸汽其他用汽量", unit="kg/h", required=False, default=Decimal("0")),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.non_reheat_heat_consumption": IndicatorDefinition(
+            indicator_id="turbine.non_reheat_heat_consumption",
+            name="非再热机组热耗量",
+            inputs={
+                "Dgs": InputSpec(description="最终给水流量", unit="kg/h"),
+                "hgs": InputSpec(description="最终给水焓值", unit="kJ/kg"),
+                "hzq": InputSpec(description="汽轮机主蒸汽焓值", unit="kJ/kg"),
+                "Dbl": InputSpec(description="炉侧不明泄漏量", unit="kg/h", required=False, default=Decimal("0")),
+                "Dml": InputSpec(description="锅炉明漏量", unit="kg/h", required=False, default=Decimal("0")),
+                "Dsl": InputSpec(description="汽包水位变化当量", unit="kg/h", required=False, default=Decimal("0")),
+                "Dgj": InputSpec(description="过热器减温水流量", unit="kg/h", required=False, default=Decimal("0")),
+                "hgj": InputSpec(description="过热器减温水焓值", unit="kJ/kg", required=False, default=Decimal("0")),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.heat_rate": IndicatorDefinition(
+            indicator_id="turbine.heat_rate",
+            name="热耗率",
+            inputs={
+                "Qsr": InputSpec(description="汽轮发电机组热耗量", unit="kJ/h"),
+                "Qgr": InputSpec(description="机组供热量", unit="kJ/h", required=False, default=Decimal("0")),
+                "Pqj": InputSpec(description="出线端电功率", unit="kW"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine.thermal_efficiency": IndicatorDefinition(
+            indicator_id="turbine.thermal_efficiency",
+            name="汽轮发电机组热效率",
+            inputs={
+                "q": InputSpec(description="汽轮发电机组热耗率", unit="kJ/(kW·h)"),
+            },
+            readiness=Readiness.READY,
+        ),
+        # ===== Turbine auxiliary indicators (7.1, 7.3, 7.6-7.10) =====
+        "turbine_aux.cond_pump": IndicatorDefinition(
+            indicator_id="turbine_aux.cond_pump",
+            name="凝结水泵耗电率",
+            inputs={
+                "Wnb": InputSpec(description="统计期内凝结水泵消耗的电量", unit="kW·h"),
+                "Wf": InputSpec(description="机组发电量", unit="kW·h"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.circ_pump": IndicatorDefinition(
+            indicator_id="turbine_aux.circ_pump",
+            name="循环水泵耗电率",
+            inputs={
+                "Wxhb": InputSpec(description="循环水泵耗电量；母管制可按单台或系统口径汇总", unit="kW·h"),
+                "Wf": InputSpec(description="机组发电量或共用母管制机组总发电量", unit="kW·h"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.circ_temp_rise": IndicatorDefinition(
+            indicator_id="turbine_aux.circ_temp_rise",
+            name="循环水温升",
+            inputs={
+                "txhc": InputSpec(description="凝汽器出口循环水温度", unit="℃"),
+                "txhj": InputSpec(description="凝汽器进口循环水温度", unit="℃"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.condenser_diff": IndicatorDefinition(
+            indicator_id="turbine_aux.condenser_diff",
+            name="凝汽器端差",
+            inputs={
+                "tbbh": InputSpec(description="汽轮机背压下饱和温度", unit="℃"),
+                "txhc": InputSpec(description="凝汽器出口循环水温度", unit="℃"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.condensate_subcool": IndicatorDefinition(
+            indicator_id="turbine_aux.condensate_subcool",
+            name="凝结水过冷却度",
+            inputs={
+                "tbbh": InputSpec(description="汽轮机背压下饱和温度", unit="℃"),
+                "trj": InputSpec(description="凝汽器热井水温度", unit="℃"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.rb_availability": IndicatorDefinition(
+            indicator_id="turbine_aux.rb_availability",
+            name="胶球清洗装置投入率",
+            inputs={
+                "Nzc": InputSpec(description="统计期内胶球清洗装置正常投入次数", unit="次"),
+                "Nyc": InputSpec(description="统计期内胶球清洗装置应投入次数", unit="次"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.rb_recovery": IndicatorDefinition(
+            indicator_id="turbine_aux.rb_recovery",
+            name="胶球清洗装置收球率",
+            inputs={
+                "Nsh": InputSpec(description="实际收回胶球数", unit="个"),
+                "Ntr": InputSpec(description="投入胶球数", unit="个"),
+            },
+            readiness=Readiness.READY,
+        ),
+        # ===== Turbine auxiliary 7.2 给水泵 =====
+        "turbine_aux.fp_head": IndicatorDefinition(
+            indicator_id="turbine_aux.fp_head",
+            name="给水泵扬程",
+            inputs={
+                "p1": InputSpec(description="给水泵入口压力", unit="Pa"),
+                "p2": InputSpec(description="给水泵出口压力", unit="Pa"),
+                "rho1": InputSpec(description="给水泵入口给水密度", unit="kg/m³"),
+                "rho2": InputSpec(description="给水泵出口给水密度", unit="kg/m³"),
+                "Z1": InputSpec(description="给水泵入口水平面垂直高差", unit="m"),
+                "Z2": InputSpec(description="给水泵出口水平面垂直高差", unit="m"),
+                "g": InputSpec(description="重力加速度", unit="m/s²", required=False, default=Decimal("9.80665")),
+                "v1": InputSpec(description="给水泵入口给水速度", unit="m/s"),
+                "v2": InputSpec(description="给水泵出口给水速度", unit="m/s"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.fp_output": IndicatorDefinition(
+            indicator_id="turbine_aux.fp_output",
+            name="给水泵的输出功率",
+            inputs={
+                "Dck": InputSpec(description="给水泵出口给水质量流量", unit="kg/h"),
+                "H": InputSpec(description="给水泵扬程", unit="m"),
+                "Djc": InputSpec(description="给水泵中间抽头给水质量流量", unit="kg/h", required=False, default=Decimal("0")),
+                "Hc": InputSpec(description="给水泵中间抽头扬程", unit="m", required=False, default=Decimal("0")),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.motor_fp_unit": IndicatorDefinition(
+            indicator_id="turbine_aux.motor_fp_unit",
+            name="电动给水泵单耗",
+            inputs={
+                "Wdb": InputSpec(description="统计期内电动给水泵消耗的电量", unit="kW·h"),
+                "Ddb": InputSpec(description="统计期内电动给水泵出口流量累计值", unit="t"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.motor_fp_rate": IndicatorDefinition(
+            indicator_id="turbine_aux.motor_fp_rate",
+            name="电动给水泵耗电率",
+            inputs={
+                "Wdb": InputSpec(description="统计期内电动给水泵消耗的电量", unit="kW·h"),
+                "Wf": InputSpec(description="机组发电量或共用母管制给水系统机组总发电量", unit="kW·h"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.turbine_pump_eff": IndicatorDefinition(
+            indicator_id="turbine_aux.turbine_pump_eff",
+            name="汽动给水泵组效率",
+            inputs={
+                "Psc": InputSpec(description="给水泵组有效输出功率", unit="kW"),
+                "hqb": InputSpec(description="汽动泵汽轮机进汽焓值", unit="kJ/kg"),
+                "hqp": InputSpec(description="汽动泵汽轮机排汽理想焓值", unit="kJ/kg"),
+                "Dqb": InputSpec(description="汽动泵汽轮机进汽流量", unit="kg/h"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.turbine_pump_steam": IndicatorDefinition(
+            indicator_id="turbine_aux.turbine_pump_steam",
+            name="汽动给水泵组汽耗率",
+            inputs={
+                "Dqb": InputSpec(description="汽动泵汽轮机进汽流量", unit="kg/h"),
+                "Psc": InputSpec(description="给水泵组输出功率", unit="kW"),
+            },
+            readiness=Readiness.READY,
+        ),
+        # ===== Turbine auxiliary 7.4 冷却塔 =====
+        "turbine_aux.air_cool_rate": IndicatorDefinition(
+            indicator_id="turbine_aux.air_cool_rate",
+            name="空冷塔耗电率",
+            inputs={
+                "Wkl": InputSpec(description="统计期内空冷塔及其水泵风机耗电量", unit="kW·h"),
+                "Wf": InputSpec(description="统计期内单元机组发电量", unit="kW·h"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.mech_tower_rate": IndicatorDefinition(
+            indicator_id="turbine_aux.mech_tower_rate",
+            name="机力塔耗电率",
+            inputs={
+                "Wjl": InputSpec(description="统计期内全厂机力塔耗电量", unit="kW·h"),
+                "Wf": InputSpec(description="统计期内全厂机组发电量", unit="kW·h"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.cool_temp_drop": IndicatorDefinition(
+            indicator_id="turbine_aux.cool_temp_drop",
+            name="冷却塔水温降",
+            inputs={
+                "ttj": InputSpec(description="冷却塔入口水温", unit="℃"),
+                "ttch": InputSpec(description="冷却塔出口水温", unit="℃"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.wet_tower_range": IndicatorDefinition(
+            indicator_id="turbine_aux.wet_tower_range",
+            name="湿冷塔冷却幅高",
+            inputs={
+                "ttch": InputSpec(description="湿冷塔出口水温", unit="℃"),
+                "twb": InputSpec(description="大气湿球温度", unit="℃"),
+            },
+            readiness=Readiness.READY,
+        ),
+        # ===== Turbine auxiliary 7.5 加热器、凝汽器 =====
+        "turbine_aux.heater_upper_diff": IndicatorDefinition(
+            indicator_id="turbine_aux.heater_upper_diff",
+            name="加热器上端差",
+            inputs={
+                "tbh": InputSpec(description="加热器进口蒸汽压力下饱和温度", unit="℃"),
+                "tcs": InputSpec(description="加热器水侧出口温度", unit="℃"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.heater_lower_diff": IndicatorDefinition(
+            indicator_id="turbine_aux.heater_lower_diff",
+            name="加热器下端差",
+            inputs={
+                "tss": InputSpec(description="加热器疏水温度", unit="℃"),
+                "tjs": InputSpec(description="加热器水侧进口温度", unit="℃"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.heater_temp_rise": IndicatorDefinition(
+            indicator_id="turbine_aux.heater_temp_rise",
+            name="加热器温升",
+            inputs={
+                "tcs": InputSpec(description="加热器水侧出口温度", unit="℃"),
+                "tjs": InputSpec(description="加热器水侧进口温度", unit="℃"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.hp_heater_avail": IndicatorDefinition(
+            indicator_id="turbine_aux.hp_heater_avail",
+            name="高压加热器投入率",
+            inputs={
+                "Nzc": InputSpec(description="统计期内高压加热器正常投入台时", unit="台时"),
+                "Nyc": InputSpec(description="统计期内高压加热器应投入台时", unit="台时"),
+            },
+            readiness=Readiness.READY,
+        ),
+        # ===== Combined cycle 8.1 燃气轮机运行 =====
+        "combined_cycle.ci_temp": IndicatorDefinition(
+            indicator_id="combined_cycle.ci_temp",
+            name="压气机进气温度",
+            inputs={"T1": InputSpec(description="压气机进口空气温度", unit="℃")},
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.ci_pressure": IndicatorDefinition(
+            indicator_id="combined_cycle.ci_pressure",
+            name="压气机进气压力",
+            inputs={"pyj": InputSpec(description="压气机进口空气绝对压力总压", unit="kPa")},
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.co_temp": IndicatorDefinition(
+            indicator_id="combined_cycle.co_temp",
+            name="压气机排气温度",
+            inputs={"T2": InputSpec(description="压气机出口扩压器出口工质温度", unit="℃")},
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.co_pressure": IndicatorDefinition(
+            indicator_id="combined_cycle.co_pressure",
+            name="压气机排气压力",
+            inputs={"pyp": InputSpec(description="压气机出口扩压器出口工质总压", unit="kPa")},
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.gt_out_temp": IndicatorDefinition(
+            indicator_id="combined_cycle.gt_out_temp",
+            name="燃气轮机排气温度",
+            inputs={"Trj": InputSpec(description="燃气透平出口工质温度，多点测量取算术平均值", unit="℃", value_type=object)},
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.gt_out_pressure": IndicatorDefinition(
+            indicator_id="combined_cycle.gt_out_pressure",
+            name="燃气轮机排气压力",
+            inputs={"prj": InputSpec(description="燃气透平出口法兰处工质总压", unit="kPa")},
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.compression_ratio": IndicatorDefinition(
+            indicator_id="combined_cycle.compression_ratio",
+            name="压气机压缩比",
+            inputs={
+                "pyp": InputSpec(description="压气机排气压力", unit="kPa"),
+                "pyj": InputSpec(description="压气机进气压力", unit="kPa"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.fuel_flow": IndicatorDefinition(
+            indicator_id="combined_cycle.fuel_flow",
+            name="燃料流量",
+            inputs={"Gf": InputSpec(description="实际供给燃气轮机的燃料流量", unit="kg/h 或 m³/h", value_type=object)},
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.fuel_temp": IndicatorDefinition(
+            indicator_id="combined_cycle.fuel_temp",
+            name="燃料温度",
+            inputs={"Tf": InputSpec(description="进入燃气轮机的燃料温度", unit="℃")},
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.gt_heat_rate": IndicatorDefinition(
+            indicator_id="combined_cycle.gt_heat_rate",
+            name="燃气轮发电机组热耗率",
+            inputs={
+                "Gf": InputSpec(description="每小时加给燃气轮发电机组的燃料量", unit="kg/h"),
+                "Qnet": InputSpec(description="燃料低位发热量", unit="kJ/kg"),
+                "Prj": InputSpec(description="燃气轮发电机输出功率", unit="kW"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.gt_efficiency": IndicatorDefinition(
+            indicator_id="combined_cycle.gt_efficiency",
+            name="燃气轮发电机组热效率",
+            inputs={"qrj": InputSpec(description="燃气轮发电机组热耗率", unit="kJ/(kW·h)")},
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.oil_system1": IndicatorDefinition(
+            indicator_id="combined_cycle.oil_system1",
+            name="燃油处理系统单耗",
+            inputs={
+                "Wyc": InputSpec(description="燃油处理系统消耗的电量", unit="kW·h"),
+                "Gy": InputSpec(description="统计期内燃油处理系统流量累计值", unit="t"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.oil_system2": IndicatorDefinition(
+            indicator_id="combined_cycle.oil_system2",
+            name="燃油处理系统耗电率",
+            inputs={
+                "Wyc": InputSpec(description="燃油处理系统消耗的电量", unit="kW·h"),
+                "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.gas_boost1": IndicatorDefinition(
+            indicator_id="combined_cycle.gas_boost1",
+            name="气体燃料增压系统单耗",
+            inputs={
+                "Wqz": InputSpec(description="气体燃料增压系统消耗的电量", unit="kW·h"),
+                "VL": InputSpec(description="标准状况下统计期内气体燃料流量累计值", unit="m³"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.gas_boost2": IndicatorDefinition(
+            indicator_id="combined_cycle.gas_boost2",
+            name="气体燃料增压系统耗电率",
+            inputs={
+                "Wqz": InputSpec(description="气体燃料增压系统消耗的电量", unit="kW·h"),
+                "Wf": InputSpec(description="统计期内机组发电量", unit="kW·h"),
+            },
+            readiness=Readiness.READY,
+        ),
+        # ===== Combined cycle 8.2 余热锅炉 =====
+        "combined_cycle.hrsg_flow": IndicatorDefinition(
+            indicator_id="combined_cycle.hrsg_flow", name="余热锅炉主蒸汽流量",
+            inputs={"D": InputSpec(description="余热锅炉末级高压过热器出口蒸汽流量；双压或三压可按多点流量逐项提供", unit="kg/h", value_type=object)}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.hrsg_pressure": IndicatorDefinition(
+            indicator_id="combined_cycle.hrsg_pressure", name="余热锅炉主蒸汽压力",
+            inputs={"P": InputSpec(description="余热锅炉末级高压过热器出口蒸汽压力；中低压压力可逐项提供", unit="MPa", value_type=object)}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.hrsg_temp": IndicatorDefinition(
+            indicator_id="combined_cycle.hrsg_temp", name="余热锅炉主蒸汽温度",
+            inputs={"T": InputSpec(description="余热锅炉末级高压过热器出口蒸汽温度；中低压可逐项提供", unit="℃", value_type=object)}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.hrsg_reheat_flow": IndicatorDefinition(
+            indicator_id="combined_cycle.hrsg_reheat_flow", name="余热锅炉再热蒸汽流量",
+            inputs={"Dzr": InputSpec(description="余热锅炉末级再热器出口蒸汽流量", unit="kg/h")}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.hrsg_reheat_pressure": IndicatorDefinition(
+            indicator_id="combined_cycle.hrsg_reheat_pressure", name="余热锅炉再热蒸汽压力",
+            inputs={"pzr": InputSpec(description="余热锅炉末级再热器出口再热蒸汽压力", unit="MPa")}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.hrsg_reheat_temp": IndicatorDefinition(
+            indicator_id="combined_cycle.hrsg_reheat_temp", name="余热锅炉再热蒸汽温度",
+            inputs={"tzr": InputSpec(description="余热锅炉末级再热器出口再热蒸汽温度", unit="℃")}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.hrsg_exhaust_temp": IndicatorDefinition(
+            indicator_id="combined_cycle.hrsg_exhaust_temp", name="余热锅炉排烟温度",
+            inputs={"tyc": InputSpec(description="余热锅炉末级受热面后的烟气温度", unit="℃")}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.hrsg_hot_diff": IndicatorDefinition(
+            indicator_id="combined_cycle.hrsg_hot_diff", name="余热锅炉热端温差",
+            inputs={"tyr": InputSpec(description="余热锅炉高压过热器入口烟气温度", unit="℃"), "tzz": InputSpec(description="余热锅炉高压过热器出口主蒸汽温度", unit="℃")}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.hrsg_pinched_diff": IndicatorDefinition(
+            indicator_id="combined_cycle.hrsg_pinched_diff", name="余热锅炉节点温差",
+            inputs={"tyz": InputSpec(description="余热锅炉蒸发器出口烟气温度", unit="℃", value_type=object), "tlbh": InputSpec(description="余热锅炉蒸发器被加热饱和温度", unit="℃", value_type=object)}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.hrsg_approach_diff": IndicatorDefinition(
+            indicator_id="combined_cycle.hrsg_approach_diff", name="余热锅炉接近点温差",
+            inputs={"tsc": InputSpec(description="余热锅炉省煤器出口水温", unit="℃"), "tsat": InputSpec(description="省煤器出口压力下饱和水温度", unit="℃")}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.hrsg_pressure_drop": IndicatorDefinition(
+            indicator_id="combined_cycle.hrsg_pressure_drop", name="余热锅炉烟气侧压损",
+            inputs={"pgt_in": InputSpec(description="余热锅炉入口烟气压力", unit="kPa"), "pgt_out": InputSpec(description="余热锅炉出口烟气压力", unit="kPa")}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.hrsg_efficiency": IndicatorDefinition(
+            indicator_id="combined_cycle.hrsg_efficiency", name="余热锅炉热效率",
+            inputs={"tyr": InputSpec(description="余热锅炉烟气入口温度", unit="℃"), "tyc": InputSpec(description="余热锅炉烟气出口温度", unit="℃"), "ta": InputSpec(description="环境空气温度", unit="℃"), "cpyr": InputSpec(description="烟气入口定压比热容", unit="kJ/(kg·K)"), "cpyc": InputSpec(description="烟气出口定压比热容", unit="kJ/(kg·K)"), "cpa": InputSpec(description="环境空气定压比热容", unit="kJ/(kg·K)"), "beta": InputSpec(description="考虑散热损失的保热系数", unit="1", required=False, default=Decimal("1"))}, readiness=Readiness.READY,
+        ),
+        # ===== Combined cycle 8.3 联合循环汽轮机 =====
+        "combined_cycle.cc_stm_flow": IndicatorDefinition(
+            indicator_id="combined_cycle.cc_stm_flow", name="联合循环汽轮机主蒸汽流量",
+            inputs={"D": InputSpec(description="主蒸汽进入汽轮机流量；中低压可逐项提供", unit="kg/h", value_type=object)}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.cc_stm_pressure": IndicatorDefinition(
+            indicator_id="combined_cycle.cc_stm_pressure", name="联合循环汽轮机主蒸汽压力",
+            inputs={"P": InputSpec(description="汽轮机进口主蒸汽压力；中低压可逐项提供", unit="MPa", value_type=object)}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.cc_stm_temp": IndicatorDefinition(
+            indicator_id="combined_cycle.cc_stm_temp", name="联合循环汽轮机主蒸汽温度",
+            inputs={"T": InputSpec(description="汽轮机进口主蒸汽温度；中低压可逐项提供", unit="℃", value_type=object)}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.cc_reheat_pressure": IndicatorDefinition(
+            indicator_id="combined_cycle.cc_reheat_pressure", name="联合循环汽轮机再热蒸汽压力",
+            inputs={"pzr": InputSpec(description="汽轮机中压缸进口再热蒸汽压力", unit="MPa", value_type=object)}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.cc_reheat_temp": IndicatorDefinition(
+            indicator_id="combined_cycle.cc_reheat_temp", name="联合循环汽轮机再热蒸汽温度",
+            inputs={"tzr": InputSpec(description="汽轮机中压缸进口再热蒸汽温度", unit="℃", value_type=object)}, readiness=Readiness.READY,
+        ),
+        # ===== Combined cycle 8.4 联合循环整体 =====
+        "combined_cycle.cc_power": IndicatorDefinition(
+            indicator_id="combined_cycle.cc_power", name="燃气—蒸汽联合循环功率",
+            inputs={"Prj": InputSpec(description="燃气轮机出线端功率", unit="kW"), "Pqj": InputSpec(description="汽轮发电机出线端功率", unit="MW")}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.cc_stm_gt_power": IndicatorDefinition(
+            indicator_id="combined_cycle.cc_stm_gt_power", name="联合循环蒸燃功比",
+            inputs={"Pqj": InputSpec(description="汽轮机输出功率", unit="kW"), "Prj": InputSpec(description="燃气轮机输出功率", unit="kW")}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.cc_stm_power_pct": IndicatorDefinition(
+            indicator_id="combined_cycle.cc_stm_power_pct", name="联合循环蒸功百分率",
+            inputs={"Pqj": InputSpec(description="汽轮机输出功率", unit="kW"), "Plh": InputSpec(description="联合循环总功率", unit="kW")}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.cc_availability": IndicatorDefinition(
+            indicator_id="combined_cycle.cc_availability", name="联合循环投入率",
+            inputs={"Thr": InputSpec(description="余热锅炉累计运行时间", unit="h"), "Tgt": InputSpec(description="燃气轮机累计运行时间", unit="h")}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.cc_heat_rate": IndicatorDefinition(
+            indicator_id="combined_cycle.cc_heat_rate", name="联合循环热耗率",
+            inputs={"Qlh": InputSpec(description="联合循环机组发电热耗量", unit="kJ/h"), "Plh": InputSpec(description="联合循环输出功率", unit="kW")}, readiness=Readiness.READY,
+        ),
+        "combined_cycle.cc_efficiency": IndicatorDefinition(
+            indicator_id="combined_cycle.cc_efficiency", name="燃气—蒸汽联合循环热效率",
+            inputs={
+                "Plh": InputSpec(description="燃气—蒸汽联合循环功率", unit="kW"),
+                "Gf": InputSpec(description="每小时加入联合循环的燃料量", unit="kg/h"),
+                "Qnet": InputSpec(description="燃料低位发热量", unit="kJ/kg"),
+            }, readiness=Readiness.READY,
+        ),
     }
 )
 

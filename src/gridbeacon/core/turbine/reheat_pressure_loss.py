@@ -12,7 +12,7 @@ class ReheatPressureLoss(BaseIndicator):
     def calculate_pressure_loss(self) -> Decimal:
         if not isinstance(self.plzr, Decimal) or not isinstance(self.pzr, Decimal):
             return Decimal("NaN")
-        if self.plzr.is_nan() or self.pzr.is_nan() or self.plzr <= 0 or self.pzr < 0 or self.pzr > self.plzr:
+        if self.plzr.is_nan() or self.pzr.is_nan() or self.plzr <= 0 or self.pzr > self.plzr:
             return Decimal("NaN")
         return (self.plzr - self.pzr) / self.plzr * Decimal("100")
 
@@ -30,11 +30,10 @@ class ReheatPressureLoss(BaseIndicator):
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
-        value = Decimal("NaN") if issues else self.calculate_pressure_loss()
+        value = self.calculate_pressure_loss()
         self.output.value = value
-        self.output.status = ResultStatus.INVALID_INPUT if issues else ResultStatus.OK
-        self.output.issues = tuple(issues)
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         self.output.unit = "%"
         self.output.description = "再热蒸汽压损率"
         return self.output

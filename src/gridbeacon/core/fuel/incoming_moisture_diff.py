@@ -36,19 +36,12 @@ class IncomingMoistureDiff(BaseIndicator):
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
-
         value = self.calculate_moisture_difference()
         self.output.value = value
         self.output.unit = "%"
         self.output.description = "入厂煤与入炉煤水分差"
-        if issues:
-            self.output.value = Decimal("NaN")
-            self.output.status = ResultStatus.INVALID_INPUT
-            self.output.issues = tuple(issues)
-        else:
-            self.output.status = ResultStatus.OK
-            self.output.issues = ()
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         return self.output
 
 

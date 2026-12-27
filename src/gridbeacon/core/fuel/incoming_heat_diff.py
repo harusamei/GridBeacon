@@ -32,18 +32,12 @@ class IncomingHeatDiff(BaseIndicator):
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
         value = self.calculate_heat_difference()
         self.output.value = value
         self.output.unit = "kJ/kg"
         self.output.description = "入厂煤与入炉煤热量差"
-        if issues:
-            self.output.value = Decimal("NaN")
-            self.output.status = ResultStatus.INVALID_INPUT
-            self.output.issues = tuple(issues)
-        else:
-            self.output.status = ResultStatus.OK
-            self.output.issues = ()
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         return self.output
 
 

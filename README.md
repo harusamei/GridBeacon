@@ -67,4 +67,5 @@ GridBeacon/
 - `integrated`：第 9章综合指标
 - `other`：第 10章其他指标
 
-一个指标应拆分为独立的 Python 函数，并保留文档中的章节编号和公式编号。公式中无法确认的符号不得自行猜测；异常计算应返回 `NaN`，并附带异常分类。
+一个指标实现为独立的python 类，并继承自基类BaseIndicator，traceability.py中保留文档中的章节编号和公式编号。
+异常计算应返回 `NaN`，并附带异常分类。

@@ -29,11 +29,10 @@ class MainSteamFlow(BaseIndicator):
         return ()
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
-        value = Decimal("NaN") if issues else self.calculate_flow()
+        value = self.calculate_flow()
         self.output.value = value
-        self.output.status = ResultStatus.INVALID_INPUT if issues else ResultStatus.OK
-        self.output.issues = tuple(issues)
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         self.output.unit = "kg/h"
         self.output.description = "汽轮机主蒸汽流量"
         return self.output

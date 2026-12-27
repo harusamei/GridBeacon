@@ -474,9 +474,7 @@ class BoilerEfficiencyReverse(BaseIndicator):
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        """校验输入并执行反平衡锅炉热效率计算。"""
-
-        issues: list[Issue] = []
+        """执行反平衡锅炉热效率计算。"""
 
         fuel_type = getattr(self, "fuel_type", None)
         if fuel_type in ("燃油", "燃气"):
@@ -487,16 +485,6 @@ class BoilerEfficiencyReverse(BaseIndicator):
             self.output.issues = (
                 Issue(category=ErrorCategory.NOT_APPLICABLE, message="燃油/燃气的排烟及系数公式口径待标准参数补充"),
             )
-            return self.output
-
-        issues = list(self._validate_inputs())
-
-        if issues:
-            self.output.value = Decimal("NaN")
-            self.output.unit = "%"
-            self.output.description = "锅炉热效率（热损失法，反平衡）"
-            self.output.status = ResultStatus.INVALID_INPUT
-            self.output.issues = tuple(issues)
             return self.output
 
         efficiency = self.calculate_boiler_efficiency()

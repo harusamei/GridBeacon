@@ -34,12 +34,11 @@ class FuelIndicators3310Test(unittest.TestCase):
     def test_weighing_formulas_5_to_7(self):
         indicator = Weighing()
         inputs = {"Bgh": Decimal("100"), "Bjc": Decimal("50"), "Bsr": Decimal("1000")}
-        indicator.validate_inputs(inputs)
+        result = indicator.calculate(inputs)
+        self.assertEqual(result.status, ResultStatus.OK)
         self.assertEqual(indicator.calculate_weighing_quantity(), Decimal("150"))
         self.assertEqual(indicator.calculate_weighing_rate(), Decimal("15"))
         self.assertEqual(indicator.calculate_over_weight_rate(), Decimal("10"))
-        result = indicator.calculate(inputs)
-        self.assertEqual(result.status, ResultStatus.OK)
         self.assertEqual(result.value, Decimal("150"))
 
     def test_transport_loss_formula_8(self):
@@ -51,21 +50,19 @@ class FuelIndicators3310Test(unittest.TestCase):
     def test_gain_quantity_and_formula_9_to_10(self):
         indicator = GainQuantityAnd()
         inputs = {"Bjj": Decimal("150"), "Bhp": Decimal("100")}
-        indicator.validate_inputs(inputs)
-        self.assertEqual(indicator.calculate_gain_quantity(), Decimal("50"))
-        self.assertEqual(indicator.calculate_gain_rate(), Decimal("33.33333333333333333333333333"))
         result = indicator.calculate(inputs)
         self.assertEqual(result.status, ResultStatus.OK)
+        self.assertEqual(indicator.calculate_gain_quantity(), Decimal("50"))
+        self.assertEqual(indicator.calculate_gain_rate(), Decimal("33.33333333333333333333333333"))
         self.assertEqual(result.value, Decimal("50"))
 
     def test_loss_quantity_and_formula_11_to_12(self):
         indicator = LossQuantityAnd()
         inputs = {"Bjj": Decimal("95"), "Bhp": Decimal("100"), "Lys": Decimal("10")}
-        indicator.validate_inputs(inputs)
-        self.assertEqual(indicator.calculate_loss_quantity(), Decimal("5"))
-        self.assertEqual(indicator.calculate_loss_rate(), Decimal("5.263157894736842105263157895"))
         result = indicator.calculate(inputs)
         self.assertEqual(result.status, ResultStatus.OK)
+        self.assertEqual(indicator.calculate_loss_quantity(), Decimal("5"))
+        self.assertEqual(indicator.calculate_loss_rate(), Decimal("5.263157894736842105263157895"))
         self.assertEqual(result.value, Decimal("5"))
 
     def test_coal_yard_storage_loss_formula_13(self):

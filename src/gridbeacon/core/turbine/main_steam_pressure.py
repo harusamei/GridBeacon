@@ -27,11 +27,10 @@ class MainSteamPressure(BaseIndicator):
         return ()
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
-        value = Decimal("NaN") if issues else self.calculate_pressure()
+        value = self.calculate_pressure()
         self.output.value = value
-        self.output.status = ResultStatus.INVALID_INPUT if issues else ResultStatus.OK
-        self.output.issues = tuple(issues)
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         self.output.unit = "MPa"
         self.output.description = "汽轮机主蒸汽压力"
         return self.output

@@ -27,10 +27,9 @@ class PrimaryFanPowerRate(BaseIndicator):
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
-        self.output.value = Decimal("NaN") if issues else self.calculate_power_rate()
-        self.output.status = ResultStatus.INVALID_INPUT if issues else ResultStatus.OK
-        self.output.issues = tuple(issues)
+        self.output.value = self.calculate_power_rate()
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         self.output.unit = "%"
         self.output.description = "一次风机（排粉机）耗电率"
         return self.output

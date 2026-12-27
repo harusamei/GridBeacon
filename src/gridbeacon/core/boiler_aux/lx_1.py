@@ -27,10 +27,9 @@ class FurnaceWaterCirculationPump(BaseIndicator):
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        issues = self._validate_inputs()
-        self.output.value = Decimal("NaN") if issues else self.calculate_unit_consumption()
-        self.output.status = ResultStatus.INVALID_INPUT if issues else ResultStatus.OK
-        self.output.issues = tuple(issues)
+        self.output.value = self.calculate_unit_consumption()
+        self.output.status = ResultStatus.OK
+        self.output.issues = ()
         self.output.unit = "kW·h/t"
         self.output.description = "炉水循环泵单耗"
         return self.output
