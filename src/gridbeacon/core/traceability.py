@@ -165,6 +165,40 @@ SOURCES = MappingProxyType(
         "combined_cycle.cc_availability": SourceRef("8.4.4", (120,)),
         "combined_cycle.cc_heat_rate": SourceRef("8.4.5", (121,)),
         "combined_cycle.cc_efficiency": SourceRef("8.4.6", (122, 123)),
+
+        # 9 Integrated
+
+        "integrated.heat_ratio": SourceRef("9.1.2", (127,)),
+        "integrated.heat_power_ratio": SourceRef("9.1.3", (128,)),
+        "integrated.heating_quantity_a": SourceRef("9.1.1", (124, 125)),
+        "integrated.heating_quantity_b": SourceRef("9.1.1", (124, 126)),
+        "integrated.pure_aux_rate": SourceRef("9.2.1", (129,)),
+        "integrated.heat_aux_rate": SourceRef("9.2.2.1", (130, 131)),
+        "integrated.generation_aux_rate": SourceRef("9.2.2.2", (132, 133)),
+        "integrated.comprehensive_aux_rate": SourceRef("9.2.3", (134,)),
+        "integrated.pipe_efficiency": SourceRef("9.3.1", (135,)),
+        "integrated.plant_efficiency": SourceRef("9.3.2", (136,)),
+        "integrated.standard_coal": SourceRef("9.4.1", (137, 138)),
+        "integrated.generation_coal": SourceRef("9.4.2", (139, 140)),
+        "integrated.heating_coal": SourceRef("9.4.3", (141,)),
+        "integrated.supply_coal_consumption": SourceRef("9.5.1", (142,)),
+        "integrated.comprehensive_supply_coal": SourceRef("9.5.2", (143,)),
+        "integrated.load_factor": SourceRef("9.6", (144,)),
+
+        # 10 Other
+        "other.plant_makeup_rate": SourceRef("10.1", (145,)),
+        "other.production_makeup_rate": SourceRef("10.2", (146,)),
+        "other.generation_makeup_rate": SourceRef("10.3", (147,)),
+        "other.steam_water_loss_rate": SourceRef("10.4", (148, 149)),
+        "other.air_cooling_makeup_rate": SourceRef("10.5", (150,)),
+        "other.plant_self_use_quantity": SourceRef("10.6", None),
+        "other.heat_makeup_rate": SourceRef("10.7", (151,)),
+        "other.non_generation_makeup_rate": SourceRef("10.8", (152,)),
+        "other.non_production_makeup_rate": SourceRef("10.9", (153,)),
+        "other.fresh_water_consumption": SourceRef("10.10.1", (154,)),
+        "other.reuse_water_rate": SourceRef("10.10.2", (155,)),
+        "other.water_slag_ratio": SourceRef("10.10.3", (156, 157)),
+        "other.chemical_self_use_water_rate": SourceRef("10.10.4", (158,)),
     }
 )
 
@@ -173,3 +207,8 @@ def get_source(indicator_id: str) -> SourceRef:
     """Return source location; unknown identifiers raise KeyError."""
 
     return SOURCES[indicator_id]
+
+def get_ids_by_chapter(chapter: str) -> list[str]:
+    """Return all indicator IDs for a given chapter."""
+
+    return [indicator_id for indicator_id, source in SOURCES.items() if source.chapter.startswith(chapter)]

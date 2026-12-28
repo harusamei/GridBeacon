@@ -123,7 +123,10 @@ class BaseIndicator(ABC):
         
         return self._calculate()
         
-
+    def notes(self) -> tuple[str, ...]:
+        """返回计算方法中的特别说明、口径或扣除项."""
+        return ()
+    
     @abstractmethod
     def _calculate(self) -> CalculationResult:
         """Implement the indicator formula in the concrete indicator class."""
