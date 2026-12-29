@@ -22,7 +22,9 @@ from gridbeacon.core.boiler import (
     APHLeakage,
     FlyAshCarbon,
     CoalFineness,
-    BlowdownRate,
+    BlowdownRate1,
+    BlowdownRate2,
+    BlowdownRate3,
 )
 from gridbeacon.core.models import ResultStatus
 
@@ -78,12 +80,28 @@ class BoilerIndicatorsTest(unittest.TestCase):
         self.assertEqual(result.value, Decimal("8"))
 
     def test_blowdown_rate_formula_48(self):
-        indicator = BlowdownRate()
+        indicator = BlowdownRate1()
         indicator.validate_inputs({"Dpw": Decimal("100"), "D": Decimal("10000")})
         self.assertEqual(indicator.calculate_blowdown_rate(), Decimal("1"))
         result = indicator.calculate({"Dpw": Decimal("100"), "D": Decimal("10000")})
         self.assertEqual(result.status, ResultStatus.OK)
         self.assertEqual(result.value, Decimal("1"))
+
+    def test_blowdown_rate_formula_49(self):
+        indicator = BlowdownRate2()
+        result = indicator.calculate({
+            "Sgs": Decimal("1"),
+            "Sb": Decimal("0"),
+            "Spw": Decimal("101"),
+        })
+        self.assertEqual(result.status, ResultStatus.OK)
+        self.assertEqual(result.value, Decimal("1"))
+
+    def test_blowdown_rate_formula_50(self):
+        indicator = BlowdownRate3()
+        result = indicator.calculate({"Dbh": Decimal("1.5")})
+        self.assertEqual(result.status, ResultStatus.OK)
+        self.assertEqual(result.value, Decimal("1.5"))
 
     def test_missing_and_invalid_inputs(self):
         result = MainSteamFlow().calculate({})

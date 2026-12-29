@@ -47,5 +47,9 @@ class APHLeakage(BaseIndicator):
         self.output.issues = ()
         return self.output
 
+    def notes(self) -> tuple[str, ...]:
+        return (
+            "过量空气系数的计算方法：过量空气系数= 21/（21–该处的氧量）",
+        )
 
 __all__ = ["APHLeakage"]

@@ -13,10 +13,10 @@ from .exhaust_temperature import ExhaustTemperature
 from .vacuum_seal import VacuumSeal
 from .average_load import AverageLoad
 from .steam_rate import SteamRate
-from .heat_rate import HeatRate
-from .thermal_efficiency import ThermalEfficiency
 from .reheat_heat_consumption import ReheatHeatConsumption
 from .non_reheat_heat_consumption import NonReheatHeatConsumption
+from .heat_rate import HeatRate
+from .thermal_efficiency import ThermalEfficiency
 
 __all__ = [
     "MainSteamFlow",
@@ -32,8 +32,8 @@ __all__ = [
     "VacuumSeal",
     "AverageLoad",
     "SteamRate",
-    "HeatRate",
-    "ThermalEfficiency",
     "ReheatHeatConsumption",
     "NonReheatHeatConsumption",
+    "HeatRate",
+    "ThermalEfficiency",
 ]

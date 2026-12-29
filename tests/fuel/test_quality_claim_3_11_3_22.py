@@ -17,7 +17,8 @@ from gridbeacon.core.fuel import (
     IncomingUnitPrice,
     IncomingHeatDiff,
     IncomingMoistureDiff,
-    TransportConsumption,
+    TransportConsumption1,
+    TransportConsumption2,
     SamplingUtilization,
     ScaleAcceptance,
 )
@@ -74,13 +75,12 @@ class FuelIndicators311322Test(unittest.TestCase):
         self.assertEqual(result.value, Decimal("2"))
 
     def test_transport_consumption_formula_24_and_25(self):
-        indicator = TransportConsumption()
-        inputs = {"Dsl": Decimal("500"), "Brl": Decimal("1000"), "Dzf": Decimal("50000")}
-        result = indicator.calculate(inputs)
-        self.assertEqual(result.status, ResultStatus.OK)
-        self.assertEqual(indicator.calculate_transport_consumption(), Decimal("0.5"))
-        self.assertEqual(indicator.calculate_transport_power_rate(), Decimal("1"))
-        self.assertEqual(result.value, Decimal("0.5"))
+        unit_consumption = TransportConsumption1().calculate({"Dsl": Decimal("500"), "Brl": Decimal("1000")})
+        power_rate = TransportConsumption2().calculate({"Dsl": Decimal("500"), "Dzf": Decimal("50000")})
+        self.assertEqual(unit_consumption.status, ResultStatus.OK)
+        self.assertEqual(unit_consumption.value, Decimal("0.5"))
+        self.assertEqual(power_rate.status, ResultStatus.OK)
+        self.assertEqual(power_rate.value, Decimal("1"))
 
     def test_sampling_utilization_formula_26(self):
         result = SamplingUtilization().calculate({"Tjc": Decimal("20"), "Tpl": Decimal("100")})

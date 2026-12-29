@@ -9,10 +9,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from gridbeacon.core.fuel import (
     Inventory,
-    Weighing,
+    Weighing1,
+    Weighing2,
+    Weighing3,
     TransportLoss,
-    GainQuantityAnd,
-    LossQuantityAnd,
+    GainQuantityAnd1,
+    GainQuantityAnd2,
+    LossQuantityAnd1,
+    LossQuantityAnd2,
     CoalYardStorageLoss,
     InventoryCheck,
     InventoryCheckGainLoss,
@@ -32,14 +36,15 @@ class FuelIndicators3310Test(unittest.TestCase):
         self.assertEqual(result.value, Decimal("265"))
 
     def test_weighing_formulas_5_to_7(self):
-        indicator = Weighing()
-        inputs = {"Bgh": Decimal("100"), "Bjc": Decimal("50"), "Bsr": Decimal("1000")}
-        result = indicator.calculate(inputs)
-        self.assertEqual(result.status, ResultStatus.OK)
-        self.assertEqual(indicator.calculate_weighing_quantity(), Decimal("150"))
-        self.assertEqual(indicator.calculate_weighing_rate(), Decimal("15"))
-        self.assertEqual(indicator.calculate_over_weight_rate(), Decimal("10"))
-        self.assertEqual(result.value, Decimal("150"))
+        quantity = Weighing1().calculate({"Bgh": Decimal("100"), "Bjc": Decimal("50")})
+        weighing_rate = Weighing2().calculate({"Bgh": Decimal("100"), "Bjc": Decimal("50"), "Bsr": Decimal("1000")})
+        over_weight_rate = Weighing3().calculate({"Bgh": Decimal("100"), "Bsr": Decimal("1000")})
+        self.assertEqual(quantity.status, ResultStatus.OK)
+        self.assertEqual(quantity.value, Decimal("150"))
+        self.assertEqual(weighing_rate.status, ResultStatus.OK)
+        self.assertEqual(weighing_rate.value, Decimal("15"))
+        self.assertEqual(over_weight_rate.status, ResultStatus.OK)
+        self.assertEqual(over_weight_rate.value, Decimal("10"))
 
     def test_transport_loss_formula_8(self):
         indicator = TransportLoss()
@@ -48,22 +53,20 @@ class FuelIndicators3310Test(unittest.TestCase):
         self.assertEqual(result.value, Decimal("1"))
 
     def test_gain_quantity_and_formula_9_to_10(self):
-        indicator = GainQuantityAnd()
-        inputs = {"Bjj": Decimal("150"), "Bhp": Decimal("100")}
-        result = indicator.calculate(inputs)
-        self.assertEqual(result.status, ResultStatus.OK)
-        self.assertEqual(indicator.calculate_gain_quantity(), Decimal("50"))
-        self.assertEqual(indicator.calculate_gain_rate(), Decimal("33.33333333333333333333333333"))
-        self.assertEqual(result.value, Decimal("50"))
+        quantity = GainQuantityAnd1().calculate({"Bjj": Decimal("150"), "Bhp": Decimal("100")})
+        rate = GainQuantityAnd2().calculate({"Bjj": Decimal("150"), "Bhp": Decimal("100")})
+        self.assertEqual(quantity.status, ResultStatus.OK)
+        self.assertEqual(quantity.value, Decimal("50"))
+        self.assertEqual(rate.status, ResultStatus.OK)
+        self.assertEqual(rate.value, Decimal("33.33333333333333333333333333"))
 
     def test_loss_quantity_and_formula_11_to_12(self):
-        indicator = LossQuantityAnd()
-        inputs = {"Bjj": Decimal("95"), "Bhp": Decimal("100"), "Lys": Decimal("10")}
-        result = indicator.calculate(inputs)
-        self.assertEqual(result.status, ResultStatus.OK)
-        self.assertEqual(indicator.calculate_loss_quantity(), Decimal("5"))
-        self.assertEqual(indicator.calculate_loss_rate(), Decimal("5.263157894736842105263157895"))
-        self.assertEqual(result.value, Decimal("5"))
+        quantity = LossQuantityAnd1().calculate({"Bjj": Decimal("95"), "Bhp": Decimal("100"), "Lys": Decimal("10")})
+        rate = LossQuantityAnd2().calculate({"Bjj": Decimal("95"), "Bhp": Decimal("100"), "Lys": Decimal("10")})
+        self.assertEqual(quantity.status, ResultStatus.OK)
+        self.assertEqual(quantity.value, Decimal("5"))
+        self.assertEqual(rate.status, ResultStatus.OK)
+        self.assertEqual(rate.value, Decimal("5.263157894736842105263157895"))
 
     def test_coal_yard_storage_loss_formula_13(self):
         indicator = CoalYardStorageLoss()
