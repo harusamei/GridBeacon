@@ -10,7 +10,8 @@ from .rb_recovery import RubberBallRecovery
 from .fp_head import FeedPumpHead
 from .fp_output import FeedPumpOutput
 from .motor_fp_unit import MotorFeedPumpUnit
-from .motor_fp_rate import MotorFeedPumpRate
+from .motor_fp_rate_unit import MotorFeedPumpRateUnit
+from .motor_fp_rate_header import MotorFeedPumpRateHeader
 from .turbine_pump_eff import TurbinePumpEfficiency
 from .turbine_pump_steam import TurbinePumpSteam
 from .air_cool_rate import AirCoolRate
@@ -33,7 +34,8 @@ __all__ = [
     "FeedPumpHead",
     "FeedPumpOutput",
     "MotorFeedPumpUnit",
-    "MotorFeedPumpRate",
+    "MotorFeedPumpRateUnit",
+    "MotorFeedPumpRateHeader",
     "TurbinePumpEfficiency",
     "TurbinePumpSteam",
     "AirCoolRate",

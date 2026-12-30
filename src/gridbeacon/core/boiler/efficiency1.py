@@ -11,7 +11,7 @@ from ..models import CalculationResult, ErrorCategory, Issue, ResultStatus
 class BoilerEfficiency(BaseIndicator):
     """按正平衡法计算锅炉热效率。"""
 
-    indicator_id = "boiler.efficiency"
+    indicator_id = "boiler.efficiency1"
 
     def __init__(self) -> None:
         super().__init__()

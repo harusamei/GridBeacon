@@ -9,7 +9,8 @@ from gridbeacon.core.turbine_aux.feed_pump import (
     FeedPumpHead,
     FeedPumpOutput,
     MotorFeedPumpUnit,
-    MotorFeedPumpRate,
+    MotorFeedPumpRateUnit,
+    MotorFeedPumpRateHeader,
     TurbinePumpEfficiency,
     TurbinePumpSteam,
 )
@@ -43,8 +44,13 @@ class FeedPumpIndicatorsTest(unittest.TestCase):
         self.assertEqual(result.status, ResultStatus.OK)
         self.assertEqual(result.value, Decimal("10"))
 
-    def test_motor_feed_pump_rate_formula_86_87(self):
-        result = MotorFeedPumpRate().calculate({"Wdb": Decimal("100"), "Wf": Decimal("1000")})
+    def test_motor_feed_pump_rate_unit_formula_86(self):
+        result = MotorFeedPumpRateUnit().calculate({"Wdb": Decimal("100"), "Wf": Decimal("1000")})
+        self.assertEqual(result.status, ResultStatus.OK)
+        self.assertEqual(result.value, Decimal("10"))
+
+    def test_motor_feed_pump_rate_header_formula_87(self):
+        result = MotorFeedPumpRateHeader().calculate({"Wdb": Decimal("120"), "Wf": Decimal("1200")})
         self.assertEqual(result.status, ResultStatus.OK)
         self.assertEqual(result.value, Decimal("10"))
 
@@ -65,7 +71,8 @@ class FeedPumpIndicatorsTest(unittest.TestCase):
         cases = (
             (FeedPumpHead(), {"p1": Decimal("0"), "p2": Decimal("0"), "rho1": Decimal("0"), "rho2": Decimal("1000"), "Z1": Decimal("0"), "Z2": Decimal("0"), "g": Decimal("9.80665"), "v1": Decimal("0"), "v2": Decimal("0")}, ErrorCategory.ZERO_DENOMINATOR),
             (MotorFeedPumpUnit(), {"Wdb": Decimal("100"), "Ddb": Decimal("0")}, ErrorCategory.ZERO_DENOMINATOR),
-            (MotorFeedPumpRate(), {"Wdb": Decimal("100"), "Wf": Decimal("0")}, ErrorCategory.ZERO_DENOMINATOR),
+            (MotorFeedPumpRateUnit(), {"Wdb": Decimal("100"), "Wf": Decimal("0")}, ErrorCategory.ZERO_DENOMINATOR),
+            (MotorFeedPumpRateHeader(), {"Wdb": Decimal("100"), "Wf": Decimal("0")}, ErrorCategory.ZERO_DENOMINATOR),
             (TurbinePumpEfficiency(), {"Psc": Decimal("1000"), "hqb": Decimal("2500"), "hqp": Decimal("2500"), "Dqb": Decimal("7200")}, ErrorCategory.ZERO_DENOMINATOR),
             (TurbinePumpSteam(), {"Dqb": Decimal("7200"), "Psc": Decimal("0")}, ErrorCategory.ZERO_DENOMINATOR),
         )

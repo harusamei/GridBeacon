@@ -8,14 +8,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from gridbeacon.core.combined_cycle.hrsg import (
     HRSGFlow, HRSGPressure, HRSGTemp, HRSGReheatFlow, HRSGReheatPressure,
     HRSGReheatTemp, HRSGExhaustTemp, HRSGHotDiff, HRSGPinchedDiff,
-    HRSGApproachDiff, HRSGPressureDrop, HRSGEfficiency,
+    HRSGApproachDiff, HRSGPressureDrop, HRSGEfficiency, HRSGEfficiencyApprox,
 )
 from gridbeacon.core.combined_cycle.cc_turbine import (
     CCSteamFlow, CCSteamPressure, CCSteamTemp, CCReheatPressure, CCReheatTemp,
 )
 from gridbeacon.core.combined_cycle.combined import (
     CCPower, CCSteamGTPower, CCSteamPowerPct, CCAvailability,
-    CCHeatRate, CCEfficiency,
+    CCHeatRate, CCEfficiency, CCEfficiency2,
 )
 from gridbeacon.core.models import ErrorCategory, ResultStatus
 
@@ -46,7 +46,19 @@ class CombinedCycleSectionsTest(unittest.TestCase):
             "tyr": Decimal("600"), "tyc": Decimal("200"), "ta": Decimal("25"),
             "cpyr": Decimal("1.10"), "cpyc": Decimal("1.05"), "cpa": Decimal("1.01"), "beta": Decimal("0.98"),
         })
-        expected = Decimal("0.98") * (Decimal("1") - (Decimal("1.05") / Decimal("1.10")) * (Decimal("175") / Decimal("575"))) * Decimal("100")
+        expected = Decimal("0.98") * (
+            Decimal("1.10") * Decimal("600") - Decimal("1.05") * Decimal("200")
+        ) / (
+            Decimal("1.10") * Decimal("600") - Decimal("1.01") * Decimal("25")
+        ) * Decimal("100")
+        self.assertEqual(result.status, ResultStatus.OK)
+        self.assertLess(abs(result.value - expected), Decimal("1e-25"))
+
+    def test_hrsg_efficiency_approx_formula_116(self):
+        result = HRSGEfficiencyApprox().calculate({
+            "tyr": Decimal("600"), "tyc": Decimal("200"), "ta": Decimal("25"),
+        })
+        expected = (Decimal("600") - Decimal("200")) / (Decimal("600") - Decimal("25")) * Decimal("100")
         self.assertEqual(result.status, ResultStatus.OK)
         self.assertLess(abs(result.value - expected), Decimal("1e-25"))
 
@@ -75,22 +87,30 @@ class CombinedCycleSectionsTest(unittest.TestCase):
             "Gf": Decimal("100"),
             "Qnet": Decimal("40000"),
         })
+        efficiency2 = CCEfficiency2().calculate({
+            "eta_rj": Decimal("40"),
+            "eta_yg": Decimal("80"),
+            "eta_q": Decimal("45"),
+        })
         self.assertEqual(power.value, Decimal("300000"))
         self.assertEqual(steam_gt.value, Decimal("50"))
         self.assertEqual(steam_pct.value, Decimal("33.33333333333333333333333333"))
         self.assertEqual(availability.value, Decimal("80"))
         self.assertEqual(heat_rate.value, Decimal("4"))
         self.assertEqual(efficiency.value, Decimal("27000"))
+        self.assertEqual(efficiency2.value, Decimal("61.6"))
 
     def test_boundaries(self):
         cases = (
             (HRSGPressureDrop(), {"pgt_in": Decimal("100"), "pgt_out": Decimal("101")}, ErrorCategory.OUT_OF_RANGE),
+            (HRSGEfficiencyApprox(), {"tyr": Decimal("100"), "tyc": Decimal("50"), "ta": Decimal("100")}, ErrorCategory.ZERO_DENOMINATOR),
             (CCSteamGTPower(), {"Pqj": Decimal("100"), "Prj": Decimal("0")}, ErrorCategory.ZERO_DENOMINATOR),
             (CCSteamPowerPct(), {"Pqj": Decimal("100"), "Plh": Decimal("0")}, ErrorCategory.ZERO_DENOMINATOR),
             (CCAvailability(), {"Thr": Decimal("800"), "Tgt": Decimal("0")}, ErrorCategory.ZERO_DENOMINATOR),
             (CCHeatRate(), {"Qlh": Decimal("100"), "Plh": Decimal("0")}, ErrorCategory.ZERO_DENOMINATOR),
             (CCEfficiency(), {"Plh": Decimal("300000"), "Gf": Decimal("0"), "Qnet": Decimal("40000")}, ErrorCategory.ZERO_DENOMINATOR),
             (CCEfficiency(), {"Plh": Decimal("300000"), "Gf": Decimal("100"), "Qnet": Decimal("0")}, ErrorCategory.ZERO_DENOMINATOR),
+            (CCEfficiency2(), {"eta_rj": Decimal("40"), "eta_yg": Decimal("-1"), "eta_q": Decimal("45")}, ErrorCategory.NEGATIVE_VALUE),
         )
         for indicator, inputs, category in cases:
             with self.subTest(indicator=indicator.indicator_id):

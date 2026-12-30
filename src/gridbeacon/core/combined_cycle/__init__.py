@@ -27,6 +27,7 @@ from .hrsg_pinched_diff import HRSGPinchedDiff
 from .hrsg_approach_diff import HRSGApproachDiff
 from .hrsg_pressure_drop import HRSGPressureDrop
 from .hrsg_efficiency import HRSGEfficiency
+from .hrsg_efficiency_approx import HRSGEfficiencyApprox
 from .cc_stm_flow import CCSteamFlow
 from .cc_stm_pressure import CCSteamPressure
 from .cc_stm_temp import CCSteamTemp
@@ -38,6 +39,7 @@ from .cc_stm_power_pct import CCSteamPowerPct
 from .cc_availability import CCAvailability
 from .cc_heat_rate import CCHeatRate
 from .cc_efficiency import CCEfficiency
+from .cc_efficiency2 import CCEfficiency2
 
 __all__ = [
     "CompressorInTemp",
@@ -67,6 +69,7 @@ __all__ = [
     "HRSGApproachDiff",
     "HRSGPressureDrop",
     "HRSGEfficiency",
+    "HRSGEfficiencyApprox",
     "CCSteamFlow",
     "CCSteamPressure",
     "CCSteamTemp",
@@ -78,4 +81,5 @@ __all__ = [
     "CCAvailability",
     "CCHeatRate",
     "CCEfficiency",
+    "CCEfficiency2",
 ]

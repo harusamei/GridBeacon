@@ -369,8 +369,8 @@ DEFINITIONS = MappingProxyType(
             },
             readiness=Readiness.READY,
         ),
-        "boiler.efficiency": IndicatorDefinition(
-            indicator_id="boiler.efficiency",
+        "boiler.efficiency1": IndicatorDefinition(
+            indicator_id="boiler.efficiency1",
             name="锅炉热效率",
             inputs={
                 "d": InputSpec(description="锅炉主蒸汽流量", unit="kg/h"),
@@ -717,6 +717,15 @@ DEFINITIONS = MappingProxyType(
             },
             readiness=Readiness.READY,
         ),
+        "turbine.reheat_pressure_loss": IndicatorDefinition(
+            indicator_id="turbine.reheat_pressure_loss",
+            name="再热蒸汽压损率",
+            inputs={
+                "plzr": InputSpec(description="高压缸排汽压力", unit="MPa"),
+                "pzr": InputSpec(description="再热蒸汽压力", unit="MPa"),
+            },
+            readiness=Readiness.READY,
+        ),
         "turbine.reheat_heat_consumption": IndicatorDefinition(
             indicator_id="turbine.reheat_heat_consumption",
             name="再热机组热耗量",
@@ -739,14 +748,6 @@ DEFINITIONS = MappingProxyType(
                 "Dhe": InputSpec(description="高压缸抽汽至高压加热器汽量", unit="kg/h", required=False, default=Decimal("0")),
                 "Dx": InputSpec(description="高压缸漏至中压缸漏汽量", unit="kg/h", required=False, default=Decimal("0")),
                 "Dzqt": InputSpec(description="冷段再热蒸汽供厂用抽汽等其他用汽量", unit="kg/h", required=False, default=Decimal("0")),
-            },
-            readiness=Readiness.READY,
-        ),
-        "turbine.reheat_efficiency": IndicatorDefinition(
-            indicator_id="turbine.reheat_efficiency",
-            name="再热机组热效率",
-            inputs={
-                "q": InputSpec(description="再热机组热耗率", unit="kJ/(kW·h)"),
             },
             readiness=Readiness.READY,
         ),
@@ -929,12 +930,21 @@ DEFINITIONS = MappingProxyType(
             },
             readiness=Readiness.READY,
         ),
-        "turbine_aux.motor_fp_rate": IndicatorDefinition(
-            indicator_id="turbine_aux.motor_fp_rate",
-            name="电动给水泵耗电率",
+        "turbine_aux.motor_fp_rate_unit": IndicatorDefinition(
+            indicator_id="turbine_aux.motor_fp_rate_unit",
+            name="电动给水泵耗电率（单元制机组）",
             inputs={
                 "Wdb": InputSpec(description="统计期内电动给水泵消耗的电量", unit="kW·h"),
-                "Wf": InputSpec(description="机组发电量或共用母管制给水系统机组总发电量", unit="kW·h"),
+                "Wf": InputSpec(description="单元机组发电量", unit="kW·h"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "turbine_aux.motor_fp_rate_header": IndicatorDefinition(
+            indicator_id="turbine_aux.motor_fp_rate_header",
+            name="电动给水泵耗电率（母管制机组）",
+            inputs={
+                "Wdb": InputSpec(description="统计期内电动给水泵消耗的电量合计", unit="kW·h"),
+                "Wf": InputSpec(description="共用母管制给水系统机组总发电量", unit="kW·h"),
             },
             readiness=Readiness.READY,
         ),
@@ -1267,6 +1277,16 @@ DEFINITIONS = MappingProxyType(
             },
             readiness=Readiness.READY,
         ),
+        "combined_cycle.hrsg_efficiency_approx": IndicatorDefinition(
+            indicator_id="combined_cycle.hrsg_efficiency_approx",
+            name="余热锅炉热效率近似",
+            inputs={
+                "tyr": InputSpec(description="余热锅炉烟气入口温度", unit="℃"),
+                "tyc": InputSpec(description="余热锅炉烟气出口温度", unit="℃"),
+                "ta": InputSpec(description="环境空气温度", unit="℃"),
+            },
+            readiness=Readiness.READY,
+        ),
         # ===== Combined cycle 8.3 联合循环汽轮机 =====
         "combined_cycle.cc_stm_flow": IndicatorDefinition(
             indicator_id="combined_cycle.cc_stm_flow",
@@ -1360,6 +1380,15 @@ DEFINITIONS = MappingProxyType(
                 "Plh": InputSpec(description="燃气—蒸汽联合循环功率", unit="kW"),
                 "Gf": InputSpec(description="每小时加入联合循环的燃料量", unit="kg/h"),
                 "Qnet": InputSpec(description="燃料低位发热量", unit="kJ/kg"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "combined_cycle.cc_efficiency2": IndicatorDefinition(
+            indicator_id="combined_cycle.cc_efficiency2", name="燃气—蒸汽联合循环热效率",
+            inputs={
+                "eta_rj": InputSpec(description="燃气轮发电机组热效率", unit="%"),
+                "eta_yg": InputSpec(description="余热锅炉热效率", unit="%"),
+                "eta_q": InputSpec(description="汽轮发电机组热效率", unit="%"),
             },
             readiness=Readiness.READY,
         ),

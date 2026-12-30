@@ -32,5 +32,7 @@ class CCEfficiency(BaseIndicator):
         self.output.description = "燃气—蒸汽联合循环热效率"
         return self.output
 
+    def notes(self) -> tuple[str, ...]:
+        return ("与原公式不完全一致，按当前单位口径等价为乘以 3600 和 100",)
 
 __all__ = ["CCEfficiency"]

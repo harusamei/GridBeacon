@@ -1,4 +1,4 @@
-"""7.2.4 电动给水泵耗电率。"""
+"""7.2.4 电动给水泵耗电率（单元制机组，公式86）。"""
 
 from decimal import Decimal
 
@@ -6,8 +6,8 @@ from ..base import BaseIndicator
 from ..models import CalculationResult, ErrorCategory, Issue, ResultStatus
 
 
-class MotorFeedPumpRate(BaseIndicator):
-    indicator_id = "turbine_aux.motor_fp_rate"
+class MotorFeedPumpRateUnit(BaseIndicator):
+    indicator_id = "turbine_aux.motor_fp_rate_unit"
 
     def _validate_inputs(self) -> tuple[Issue, ...]:
         issues = []
@@ -26,8 +26,8 @@ class MotorFeedPumpRate(BaseIndicator):
         self.output.status = ResultStatus.OK
         self.output.issues = ()
         self.output.unit = "%"
-        self.output.description = "电动给水泵耗电率"
+        self.output.description = "电动给水泵耗电率（单元制机组）"
         return self.output
 
 
-__all__ = ["MotorFeedPumpRate"]
+__all__ = ["MotorFeedPumpRateUnit"]

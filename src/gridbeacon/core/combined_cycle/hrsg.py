@@ -12,5 +12,6 @@ from .hrsg_pinched_diff import HRSGPinchedDiff
 from .hrsg_approach_diff import HRSGApproachDiff
 from .hrsg_pressure_drop import HRSGPressureDrop
 from .hrsg_efficiency import HRSGEfficiency
+from .hrsg_efficiency_approx import HRSGEfficiencyApprox
 
-__all__ = ["HRSGFlow", "HRSGPressure", "HRSGTemp", "HRSGReheatFlow", "HRSGReheatPressure", "HRSGReheatTemp", "HRSGExhaustTemp", "HRSGHotDiff", "HRSGPinchedDiff", "HRSGApproachDiff", "HRSGPressureDrop", "HRSGEfficiency"]
+__all__ = ["HRSGFlow", "HRSGPressure", "HRSGTemp", "HRSGReheatFlow", "HRSGReheatPressure", "HRSGReheatTemp", "HRSGExhaustTemp", "HRSGHotDiff", "HRSGPinchedDiff", "HRSGApproachDiff", "HRSGPressureDrop", "HRSGEfficiency", "HRSGEfficiencyApprox"]

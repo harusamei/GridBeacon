@@ -14,14 +14,12 @@ class HRSGEfficiency(BaseIndicator):
         for name in ("cpyr", "cpyc", "cpa", "beta"):
             if getattr(self, name) < Decimal("0"):
                 issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"输入 {name} 不可为负值"))
-        if self.cpyr == Decimal("0"):
-            issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="烟气入口比热容 cpyr 不可为零"))
-        if self.tyr == self.ta:
-            issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="烟气入口温度与环境温度不可相同"))
+        if self.cpyr * self.tyr - self.cpa * self.ta == Decimal("0"):
+            issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="输入热量分母项 cpyr*tyr-cpa*ta 不可为零"))
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        value = self.beta * (Decimal("1") - (self.cpyc / self.cpyr) * (self.tyc - self.ta) / (self.tyr - self.ta)) * Decimal("100")
+        value = self.beta * (self.cpyr * self.tyr - self.cpyc * self.tyc) / (self.cpyr * self.tyr - self.cpa * self.ta) * Decimal("100")
         self.output.value = value
         self.output.status = ResultStatus.OK
         self.output.issues = ()

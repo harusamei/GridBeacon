@@ -63,7 +63,7 @@ SOURCES = MappingProxyType(
         "boiler.aph_leakage": SourceRef("4.12", (28,)),
         "boiler.fly_ash_carbon": SourceRef("4.13", None),
         "boiler.coal_fineness": SourceRef("4.14", None),
-        "boiler.efficiency": SourceRef("4.15.1", (29, 30, 31, 32, 33)),
+        "boiler.efficiency1": SourceRef("4.15.1", (29, 30, 31, 32, 33)),
         "boiler.efficiency2": SourceRef("4.15.2.1", (34,)),
         "boiler.exhaust_heat_loss": SourceRef("4.15.2.2", (35, 36, 37, 38, 39, 40, 41, 42)),
         "boiler.combustible_gas_heat_loss": SourceRef("4.15.2.3", (43,)),
@@ -126,7 +126,8 @@ SOURCES = MappingProxyType(
         "turbine_aux.fp_head": SourceRef("7.2.1", (83,)),
         "turbine_aux.fp_output": SourceRef("7.2.2", (84,)),
         "turbine_aux.motor_fp_unit": SourceRef("7.2.3", (85,)),
-        "turbine_aux.motor_fp_rate": SourceRef("7.2.4", (86, 87)),
+        "turbine_aux.motor_fp_rate_unit": SourceRef("7.2.4", (86,)),
+        "turbine_aux.motor_fp_rate_header": SourceRef("7.2.4", (87,)),
         "turbine_aux.turbine_pump_eff": SourceRef("7.2.5", (88,)),
         "turbine_aux.turbine_pump_steam": SourceRef("7.2.6", (89,)),
         "turbine_aux.air_cool_rate": SourceRef("7.4.1", (92,)),
@@ -165,7 +166,8 @@ SOURCES = MappingProxyType(
         "combined_cycle.hrsg_pinched_diff": SourceRef("8.2.9", (113,)),
         "combined_cycle.hrsg_approach_diff": SourceRef("8.2.10", (114,)),
         "combined_cycle.hrsg_pressure_drop": SourceRef("8.2.11", None),
-        "combined_cycle.hrsg_efficiency": SourceRef("8.2.12", (115, 116)),
+        "combined_cycle.hrsg_efficiency": SourceRef("8.2.12", (115,)),
+        "combined_cycle.hrsg_efficiency_approx": SourceRef("8.2.12", (116,)),
         "combined_cycle.cc_stm_flow": SourceRef("8.3.1", None),
         "combined_cycle.cc_stm_pressure": SourceRef("8.3.2", None),
         "combined_cycle.cc_stm_temp": SourceRef("8.3.3", None),
@@ -176,7 +178,8 @@ SOURCES = MappingProxyType(
         "combined_cycle.cc_stm_power_pct": SourceRef("8.4.3", (119,)),
         "combined_cycle.cc_availability": SourceRef("8.4.4", (120,)),
         "combined_cycle.cc_heat_rate": SourceRef("8.4.5", (121,)),
-        "combined_cycle.cc_efficiency": SourceRef("8.4.6", (122, 123)),
+        "combined_cycle.cc_efficiency": SourceRef("8.4.6", (122,)),
+        "combined_cycle.cc_efficiency2": SourceRef("8.4.6", (123,)),
 
         # 9 Integrated
 
