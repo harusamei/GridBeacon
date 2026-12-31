@@ -13,14 +13,14 @@ class SupplyCoalConsumption(BaseIndicator):
         issues = []
         if self.bf < Decimal("0"):
             issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message="发电标准煤耗 bf 不可为负值"))
-        if self.Lcy < Decimal("0"):
-            issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message="厂用电率 Lcy 不可为负值"))
-        if self.Lcy >= Decimal("100"):
-            issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message="厂用电率 Lcy 不可大于或等于 100%"))
+        if self.Lfcy < Decimal("0"):
+            issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message="发电厂用电率 Lfcy 不可为负值"))
+        if self.Lfcy >= Decimal("100"):
+            issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message="发电厂用电率 Lfcy 不可大于或等于 100%"))
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        value = self.bf / (Decimal("1") - self.Lcy / Decimal("100"))
+        value = self.bf / (Decimal("1") - self.Lfcy / Decimal("100"))
         self.output.value = value
         self.output.status = ResultStatus.OK
         self.output.issues = ()

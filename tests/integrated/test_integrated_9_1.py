@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from gridbeacon.core.integrated import (
     HeatRatio,
     HeatPowerRatio,
+    HeatingQuantity,
     HeatingQuantityA,
     HeatingQuantityB,
 )
@@ -16,12 +17,14 @@ from gridbeacon.core.integrated import (
 class IntegratedIndicators91CompatibilityTest(unittest.TestCase):
     def test_heating_compatibility_export(self):
         from gridbeacon.core.integrated.heating import (
+            HeatingQuantity,
             HeatingQuantityA,
             HeatingQuantityB,
             HeatRatio,
             HeatPowerRatio,
         )
 
+        self.assertEqual(HeatingQuantity.indicator_id, "integrated.heating_quantity")
         self.assertEqual(HeatingQuantityA.indicator_id, "integrated.heating_quantity_a")
         self.assertEqual(HeatingQuantityB.indicator_id, "integrated.heating_quantity_b")
         self.assertEqual(HeatRatio.indicator_id, "integrated.heat_ratio")
@@ -68,19 +71,44 @@ class IntegratedIndicators91Test(unittest.TestCase):
             "Dk": Decimal("10"),
             "hk": Decimal("100"),
         })
-        self.assertEqual(result.value, Decimal("0.261"))
+        self.assertEqual(result.value, Decimal("0.259"))
+
+    def test_heating_quantity_formula_124(self):
+        result = HeatingQuantity().calculate({
+            "Qgr1": Decimal("0.261"),
+            "Qgr2": Decimal("0.290"),
+        })
+        self.assertEqual(result.value, Decimal("0.551"))
+        self.assertEqual(result.unit, "GJ")
 
     def test_heating_quantity_b_formula_126(self):
         result = HeatingQuantityB().calculate({
-            "Qj": Decimal("261000"),
-            "eta_j": Decimal("90"),
+            "Di": Decimal("10000"),
+            "hi": Decimal("3000"),
+            "Dj": Decimal("1000"),
+            "hj": Decimal("500"),
+            "Dk": Decimal("500"),
+            "hk": Decimal("1000"),
+            "eta_rw": Decimal("100"),
         })
         self.assertEqual(result.value, Decimal("0.29"))
 
     def test_heating_quantity_b_zero_efficiency(self):
         result = HeatingQuantityB().calculate({
-            "Qj": Decimal("261000"),
-            "eta_j": Decimal("0"),
+            "Di": Decimal("10000"),
+            "hi": Decimal("3000"),
+            "Dj": Decimal("1000"),
+            "hj": Decimal("500"),
+            "Dk": Decimal("500"),
+            "hk": Decimal("1000"),
+            "eta_rw": Decimal("0"),
+        })
+        self.assertEqual(result.status.value, "无效输入")
+
+    def test_heating_quantity_negative_input(self):
+        result = HeatingQuantity().calculate({
+            "Qgr1": Decimal("-0.1"),
+            "Qgr2": Decimal("0.2"),
         })
         self.assertEqual(result.status.value, "无效输入")
 

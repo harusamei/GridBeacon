@@ -1,4 +1,4 @@
-"""9.1.1a 直接供热量。"""
+"""9.1.1a 直接供热量。使用公式（125）计算。"""
 
 from decimal import Decimal
 
@@ -23,7 +23,7 @@ class HeatingQuantityA(BaseIndicator):
         heat_kj = (
             self.Di * self.hi
             - self.Dj * self.hj
-            + self.Dk * self.hk
+            - self.Dk * self.hk
         )
         value = heat_kj / Decimal("1000000")
         self.output.value = value

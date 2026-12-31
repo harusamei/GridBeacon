@@ -17,6 +17,7 @@ from gridbeacon.core.other import (
     FreshWaterConsumption,
     ReuseWaterRate,
     WaterSlagRatio,
+    WaterSlagMass,
     ChemicalSelfUseWaterRate,
     PlantSelfUseQuantity,
 )
@@ -45,6 +46,24 @@ class OtherIndicators10Test(unittest.TestCase):
 
     def test_water_slag_ratio_formula_156(self):
         result = WaterSlagRatio().calculate({"Gzls": Decimal("500"), "Gzl": Decimal("100")})
+        self.assertEqual(result.value, Decimal("5"))
+
+    def test_water_slag_mass_formula_157(self):
+        result = WaterSlagMass().calculate({
+            "Aar": Decimal("20"),
+            "Brl": Decimal("100"),
+            "Cbar": Decimal("10"),
+        })
+        self.assertEqual(result.value, Decimal("22"))
+        self.assertEqual(result.unit, "t")
+
+    def test_water_slag_ratio_with_computed_gzl(self):
+        gzl = WaterSlagMass().calculate({
+            "Aar": Decimal("20"),
+            "Brl": Decimal("100"),
+            "Cbar": Decimal("10"),
+        }).value
+        result = WaterSlagRatio().calculate({"Gzls": Decimal("110"), "Gzl": gzl})
         self.assertEqual(result.value, Decimal("5"))
 
     def test_water_compatibility_export(self):

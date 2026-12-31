@@ -7,8 +7,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from gridbeacon.core.integrated import (
     PlantEfficiency,
-    StandardCoalQuantity,
-    GenerationCoalConsumption,
+    PositiveStandardCoalQuantity,
+    ReverseStandardCoalQuantity,
+    GenerationCoalConsumptionA,
+    GenerationCoalConsumptionB,
     LoadFactor,
     PureCondensingAuxRate,
     HeatAuxRate,
@@ -17,7 +19,8 @@ from gridbeacon.core.integrated import (
     PipeEfficiency,
     HeatingCoalConsumption,
     SupplyCoalConsumption,
-    ComprehensiveSupplyCoal,
+    ComprehensiveSupplyCoalA,
+    ComprehensiveSupplyCoalB,
 )
 
 
@@ -27,28 +30,34 @@ class IntegratedIndicators92To96Test(unittest.TestCase):
             "eta_g": Decimal("90"),
             "eta_q": Decimal("40"),
             "eta_gd": Decimal("98"),
+            "alpha": Decimal("50"),
         })
-        self.assertEqual(result.value, Decimal("35.28"))
+        self.assertEqual(result.value, Decimal("61.7400"))
 
     def test_standard_coal_quantity_formula_137(self):
-        result = StandardCoalQuantity().calculate({
+        result = PositiveStandardCoalQuantity().calculate({
             "Bh": Decimal("120"),
             "Bkc": Decimal("20"),
         })
         self.assertEqual(result.value, Decimal("100"))
 
+    def test_reverse_standard_coal_quantity_formula_138(self):
+        result = ReverseStandardCoalQuantity().calculate({
+            "sum_Q1": Decimal("29271"),
+            "eta_g": Decimal("100"),
+        })
+        self.assertEqual(result.value, Decimal("1000"))
+
     def test_generation_coal_quantity_formula_139(self):
-        result = GenerationCoalConsumption().calculate({
+        result = GenerationCoalConsumptionA().calculate({
             "Bb": Decimal("123"),
             "Wf": Decimal("1000000"),
-            "eta_c": Decimal("0"),
+            "alpha": Decimal("0"),
         })
         self.assertEqual(result.value, Decimal("123"))
 
     def test_generation_coal_efficiency_formula_140(self):
-        result = GenerationCoalConsumption().calculate({
-            "Bb": Decimal("0"),
-            "Wf": Decimal("0"),
+        result = GenerationCoalConsumptionB().calculate({
             "eta_c": Decimal("40"),
         })
         self.assertEqual(result.value, Decimal("307.4715588808035256738751665"))
@@ -74,7 +83,7 @@ class IntegratedIndicators92To96Test(unittest.TestCase):
         indicator = HeatAuxRate()
         indicator.alpha = Decimal("50")
         indicator.Wcy = Decimal("1000")
-        indicator.Wd = Decimal("300")
+        indicator.Wcf = Decimal("300")
         indicator.Wcr = Decimal("200")
         indicator.Qgr = Decimal("100")
 
@@ -82,7 +91,7 @@ class IntegratedIndicators92To96Test(unittest.TestCase):
         result = indicator.calculate({
             "alpha": Decimal("50"),
             "Wcy": Decimal("1000"),
-            "Wd": Decimal("300"),
+            "Wcf": Decimal("300"),
             "Wcr": Decimal("200"),
             "Qgr": Decimal("100"),
         })
@@ -139,29 +148,27 @@ class IntegratedIndicators92To96Test(unittest.TestCase):
     def test_supply_coal_consumption_formula_142(self):
         result = SupplyCoalConsumption().calculate({
             "bf": Decimal("300"),
-            "Lcy": Decimal("5"),
+            "Lfcy": Decimal("5"),
         })
         self.assertEqual(result.value, Decimal("315.7894736842105263157894737"))
         self.assertEqual(result.unit, "g/(kW·h)")
 
-    def test_comprehensive_supply_coal_formula_143(self):
-        result = ComprehensiveSupplyCoal().calculate({
-            "Wf": Decimal("1000"),
-            "Wwg": Decimal("10"),
-            "Wgk": Decimal("900"),
-            "bf": Decimal("300"),
-            "Lcy": Decimal("5"),
-        })
-        self.assertEqual(result.value, Decimal("326.3157894736842105263157895"))
-        self.assertEqual(result.unit, "g/(kW·h)")
-
-    def test_comprehensive_supply_coal_formula_143(self):
-        result = ComprehensiveSupplyCoal().calculate({
+    def test_comprehensive_supply_coal_formula_143_a(self):
+        result = ComprehensiveSupplyCoalA().calculate({
             "Bb": Decimal("100"),
             "Wgk": Decimal("900"),
             "Wwg": Decimal("10"),
         })
         self.assertEqual(result.value, Decimal("112359.5505617977528089887640"))
+        self.assertEqual(result.unit, "g/(kW·h)")
+
+    def test_comprehensive_supply_coal_formula_143_b(self):
+        result = ComprehensiveSupplyCoalB().calculate({
+            "bf": Decimal("300"),
+            "Lzh": Decimal("20"),
+            "alpha": Decimal("25"),
+        })
+        self.assertEqual(result.value, Decimal("500"))
         self.assertEqual(result.unit, "g/(kW·h)")
 
 

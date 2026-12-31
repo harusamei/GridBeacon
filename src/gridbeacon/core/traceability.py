@@ -185,19 +185,23 @@ SOURCES = MappingProxyType(
 
         "integrated.heat_ratio": SourceRef("9.1.2", (127,)),
         "integrated.heat_power_ratio": SourceRef("9.1.3", (128,)),
-        "integrated.heating_quantity_a": SourceRef("9.1.1", (124, 125)),
-        "integrated.heating_quantity_b": SourceRef("9.1.1", (124, 126)),
+        "integrated.heating_quantity": SourceRef("9.1.1", (124,)),
+        "integrated.heating_quantity_a": SourceRef("9.1.1", (125,)),
+        "integrated.heating_quantity_b": SourceRef("9.1.1", (126,)),
         "integrated.pure_aux_rate": SourceRef("9.2.1", (129,)),
         "integrated.heat_aux_rate": SourceRef("9.2.2.1", (130, 131)),
         "integrated.generation_aux_rate": SourceRef("9.2.2.2", (132, 133)),
         "integrated.comprehensive_aux_rate": SourceRef("9.2.3", (134,)),
         "integrated.pipe_efficiency": SourceRef("9.3.1", (135,)),
         "integrated.plant_efficiency": SourceRef("9.3.2", (136,)),
-        "integrated.standard_coal": SourceRef("9.4.1", (137, 138)),
-        "integrated.generation_coal": SourceRef("9.4.2", (139, 140)),
+        "integrated.positive_standard_coal": SourceRef("9.4.1", (137,)),
+        "integrated.reverse_standard_coal": SourceRef("9.4.1", (138,)),
+        "integrated.generation_coal_b": SourceRef("9.4.2", (140,)),
+        "integrated.generation_coal_a": SourceRef("9.4.2", (139,)),
         "integrated.heating_coal": SourceRef("9.4.3", (141,)),
         "integrated.supply_coal_consumption": SourceRef("9.5.1", (142,)),
-        "integrated.comprehensive_supply_coal": SourceRef("9.5.2", (143,)),
+        "integrated.comprehensive_supply_coal_a": SourceRef("9.5.2", (143,)),
+        "integrated.comprehensive_supply_coal_b": SourceRef("9.5.2", (143,)),
         "integrated.load_factor": SourceRef("9.6", (144,)),
 
         # 10 Other
@@ -212,7 +216,8 @@ SOURCES = MappingProxyType(
         "other.non_production_makeup_rate": SourceRef("10.9", (153,)),
         "other.fresh_water_consumption": SourceRef("10.10.1", (154,)),
         "other.reuse_water_rate": SourceRef("10.10.2", (155,)),
-        "other.water_slag_ratio": SourceRef("10.10.3", (156, 157)),
+        "other.water_slag_ratio": SourceRef("10.10.3", (156,)),
+        "other.water_slag_mass": SourceRef("10.10.3", (157,)),
         "other.chemical_self_use_water_rate": SourceRef("10.10.4", (158,)),
     }
 )

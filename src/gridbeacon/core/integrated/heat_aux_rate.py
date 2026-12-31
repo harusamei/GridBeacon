@@ -11,20 +11,20 @@ class HeatAuxRate(BaseIndicator):
 
     def _validate_inputs(self) -> tuple[Issue, ...]:
         issues = []
-        for name in ("alpha", "Wcy", "Wd", "Wcr", "Qgr"):
+        for name in ("alpha", "Wcy", "Wcf", "Wcr", "Qgr"):
             if getattr(self, name) < Decimal("0"):
                 issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"{name} 不可为负值"))
         if self.alpha > Decimal("100"):
             issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message="分摊系数 alpha 不可超过 100%"))
-        if self.Wd + self.Wcr > self.Wcy:
-            issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message="Wd 与 Wcr之和不可大于 Wcy"))
+        if self.Wcf + self.Wcr > self.Wcy:
+            issues.append(Issue(category=ErrorCategory.OUT_OF_RANGE, message="Wcf 与 Wcr之和不可大于 Wcy"))
         if self.Qgr == Decimal("0"):
             issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="供热量之和 Qgr 不可为零"))
         return tuple(issues)
 
     def calculate_heat_aux_power(self) -> Decimal:
         """公式（131）：计算供热耗用的厂用电量 Wr。"""
-        return self.alpha / Decimal("100") * (self.Wcy - self.Wd - self.Wcr) + self.Wcr
+        return self.alpha / Decimal("100") * (self.Wcy - self.Wcf - self.Wcr) + self.Wcr
 
     def _calculate(self) -> CalculationResult:
         wr = self.calculate_heat_aux_power()

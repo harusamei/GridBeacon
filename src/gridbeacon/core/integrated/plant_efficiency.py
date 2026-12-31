@@ -11,7 +11,7 @@ class PlantEfficiency(BaseIndicator):
 
     def _validate_inputs(self) -> tuple[Issue, ...]:
         issues = []
-        for name in ("eta_g", "eta_q", "eta_gd"):
+        for name in ("eta_g", "eta_q", "eta_gd", "alpha"):
             value = getattr(self, name)
             if value < Decimal("0"):
                 issues.append(Issue(category=ErrorCategory.NEGATIVE_VALUE, message=f"{name} 不可为负值"))
@@ -20,7 +20,13 @@ class PlantEfficiency(BaseIndicator):
         return tuple(issues)
 
     def _calculate(self) -> CalculationResult:
-        value = self.eta_g * self.eta_q * self.eta_gd / Decimal("10000")
+        value = (
+            (self.eta_g / Decimal("100")) * (self.eta_gd / Decimal("100")) * (self.eta_q / Decimal("100"))
+            + (self.alpha / Decimal("100"))
+            * (self.eta_g / Decimal("100"))
+            * (self.eta_gd / Decimal("100"))
+            * (Decimal("1") - self.eta_q / Decimal("100"))
+        ) * Decimal("100")
         self.output.value = value
         self.output.status = ResultStatus.OK
         self.output.issues = ()

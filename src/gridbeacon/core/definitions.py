@@ -1410,16 +1410,25 @@ DEFINITIONS = MappingProxyType(
             },
             readiness=Readiness.READY,
         ),
+        "integrated.heating_quantity": IndicatorDefinition(
+            indicator_id="integrated.heating_quantity",
+            name="供热量",
+            inputs={
+                "Qgr1": InputSpec(description="统计期内直接供热量", unit="GJ"),
+                "Qgr2": InputSpec(description="统计期内间接供热量", unit="GJ"),
+            },
+            readiness=Readiness.READY,
+        ),
         "integrated.heating_quantity_a": IndicatorDefinition(
             indicator_id="integrated.heating_quantity_a",
             name="直接供热量",
             inputs={
                 "Di": InputSpec(description="统计期内供汽（水）量", unit="kg"),
-                "hi": InputSpec(description="供汽（水）的焓值", unit="kJ/kg"),
+                "hi": InputSpec(description="统计期内的供汽（水）的焓值", unit="kJ/kg"),
                 "Dj": InputSpec(description="统计期内回水量", unit="kg"),
-                "hj": InputSpec(description="回水的焓值", unit="kJ/kg"),
-                "Dk": InputSpec(description="用于供热的补充水量", unit="kg"),
-                "hk": InputSpec(description="补充水的焓值", unit="kJ/kg"),
+                "hj": InputSpec(description="统计期内的回水的焓值", unit="kJ/kg"),
+                "Dk": InputSpec(description="统计期内的用于供热的补充水量", unit="kg"),
+                "hk": InputSpec(description="统计期内的补充水的焓值", unit="kJ/kg"),
             },
             readiness=Readiness.READY,
         ),
@@ -1427,8 +1436,13 @@ DEFINITIONS = MappingProxyType(
             indicator_id="integrated.heating_quantity_b",
             name="间接供热量",
             inputs={
-                "Qj": InputSpec(description="热网加热器供出的热量", unit="kJ"),
-                "eta_j": InputSpec(description="统计期内热网加热器效率", unit="％"),
+                "Di": InputSpec(description="统计期内供汽（水）量", unit="kg"),
+                "hi": InputSpec(description="统计期内的供汽（水）的焓值", unit="kJ/kg"),
+                "Dj": InputSpec(description="统计期内回水量", unit="kg"),
+                "hj": InputSpec(description="统计期内的回水的焓值", unit="kJ/kg"),
+                "Dk": InputSpec(description="统计期内的用于供热的补充水量", unit="kg"),
+                "hk": InputSpec(description="统计期内的补充水的焓值", unit="kJ/kg"),
+                "eta_rw": InputSpec(description="统计期内热网加热器效率", unit="％"),
             },
             readiness=Readiness.READY,
         ),
@@ -1449,7 +1463,7 @@ DEFINITIONS = MappingProxyType(
             inputs={
                 "alpha": InputSpec(description="供热厂用电量分摊系数", unit="％"),
                 "Wcy": InputSpec(description="统计期内厂用电量", unit="kW·h"),
-                "Wd": InputSpec(description="发电厂用电量", unit="kW·h"),
+                "Wcf": InputSpec(description="纯发电用厂用电量", unit="kW·h"),
                 "Wcr": InputSpec(description="纯热网用的厂用电量", unit="kW·h"),
                 "Qgr": InputSpec(description="统计期内供热量之和", unit="GJ"),
             },
@@ -1493,25 +1507,43 @@ DEFINITIONS = MappingProxyType(
                 "eta_g": InputSpec(description="锅炉热效率", unit="％"),
                 "eta_q": InputSpec(description="汽轮发电机组热效率", unit="％"),
                 "eta_gd": InputSpec(description="管道效率", unit="％"),
+                "alpha": InputSpec(description="供热比", unit="％"),
             },
             readiness=Readiness.READY,
         ),
-        "integrated.standard_coal": IndicatorDefinition(
-            indicator_id="integrated.standard_coal",
-            name="标准煤量",
+        "integrated.positive_standard_coal": IndicatorDefinition(
+            indicator_id="integrated.positive_standard_coal",
+            name="标准煤量（正平衡法）",
             inputs={
                 "Bh": InputSpec(description="统计期内耗用燃料总量折至标准煤", unit="t"),
                 "Bkc": InputSpec(description="应扣除的非生产用燃料量折至标准煤", unit="t"),
             },
             readiness=Readiness.READY,
         ),
-        "integrated.generation_coal": IndicatorDefinition(
-            indicator_id="integrated.generation_coal",
-            name="发电煤耗",
+        "integrated.reverse_standard_coal": IndicatorDefinition(
+            indicator_id="integrated.reverse_standard_coal",
+            name="标准煤量（反平衡法）",
+            inputs={
+                "sum_Q1": InputSpec(description="统计期内的锅炉输出热量总和", unit="GJ"),
+                "eta_g": InputSpec(description="锅炉热效率", unit="％"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "integrated.generation_coal_b": IndicatorDefinition(
+            indicator_id="integrated.generation_coal_b",
+            name="发电煤耗（b，电厂效率法）",
+            inputs={
+                "eta_c": InputSpec(description="电厂效率", unit="％"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "integrated.generation_coal_a": IndicatorDefinition(
+            indicator_id="integrated.generation_coal_a",
+            name="发电煤耗（a，标准煤量法）",
             inputs={
                 "Bb": InputSpec(description="统计期内耗用标准煤量", unit="t"),
-                "Wf": InputSpec(description="发电量", unit="kW·h"),
-                "eta_c": InputSpec(description="电厂效率", unit="％", required=False, default=Decimal("0")),
+                "Wf": InputSpec(description="统计期内发电量", unit="kW·h"),
+                "alpha": InputSpec(description="供热比", unit="％"),
             },
             readiness=Readiness.READY,
         ),
@@ -1530,17 +1562,27 @@ DEFINITIONS = MappingProxyType(
             name="供电煤耗",
             inputs={
                 "bf": InputSpec(description="发电标准煤耗", unit="g/(kW·h)"),
-                "Lcy": InputSpec(description="厂用电率", unit="％"),
+                "Lfcy": InputSpec(description="发电厂用电率", unit="％"),
             },
             readiness=Readiness.READY,
         ),
-        "integrated.comprehensive_supply_coal": IndicatorDefinition(
-            indicator_id="integrated.comprehensive_supply_coal",
-            name="综合供电煤耗",
+        "integrated.comprehensive_supply_coal_a": IndicatorDefinition(
+            indicator_id="integrated.comprehensive_supply_coal_a",
+            name="综合供电煤耗（a，直接法）",
             inputs={
                 "Bb": InputSpec(description="统计期内耗用标准煤量", unit="t"),
                 "Wgk": InputSpec(description="全厂关口电量", unit="kW·h"),
                 "Wwg": InputSpec(description="全厂外购电量", unit="kW·h"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "integrated.comprehensive_supply_coal_b": IndicatorDefinition(
+            indicator_id="integrated.comprehensive_supply_coal_b",
+            name="综合供电煤耗（b，换算法）",
+            inputs={
+                "bf": InputSpec(description="发电标准煤耗", unit="g/(kW·h)"),
+                "Lzh": InputSpec(description="综合厂用电率", unit="％"),
+                "alpha": InputSpec(description="供热比", unit="％"),
             },
             readiness=Readiness.READY,
         ),
@@ -1665,6 +1707,16 @@ DEFINITIONS = MappingProxyType(
             inputs={
                 "Gzls": InputSpec(description="水力输送灰、渣时的用水量", unit="t"),
                 "Gzl": InputSpec(description="水力输送的灰、渣质量", unit="t"),
+            },
+            readiness=Readiness.READY,
+        ),
+        "other.water_slag_mass": IndicatorDefinition(
+            indicator_id="other.water_slag_mass",
+            name="水力输送的灰、渣质量",
+            inputs={
+                "Aar": InputSpec(description="燃料收到基灰分质量分数", unit="％"),
+                "Brl": InputSpec(description="入炉煤总量", unit="t"),
+                "Cbar": InputSpec(description="灰渣中平均碳量与燃煤灰量之百分比", unit="％"),
             },
             readiness=Readiness.READY,
         ),

@@ -12,6 +12,7 @@ from .non_production_makeup_rate import NonProductionMakeupRate
 from .fresh_water_consumption import FreshWaterConsumption
 from .reuse_water_rate import ReuseWaterRate
 from .water_slag_ratio import WaterSlagRatio
+from .water_slag_mass import WaterSlagMass
 from .chemical_self_use_water_rate import ChemicalSelfUseWaterRate
 
 __all__ = [
@@ -27,5 +28,6 @@ __all__ = [
     "FreshWaterConsumption",
     "ReuseWaterRate",
     "WaterSlagRatio",
+    "WaterSlagMass",
     "ChemicalSelfUseWaterRate",
 ]

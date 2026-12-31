@@ -1,4 +1,4 @@
-"""9.5.2 综合供电煤耗。"""
+"""9.5.2 综合供电煤耗（a，直接法）。按公式 (143) 左式"""
 
 from decimal import Decimal
 
@@ -6,8 +6,8 @@ from ..base import BaseIndicator
 from ..models import CalculationResult, ErrorCategory, Issue, ResultStatus
 
 
-class ComprehensiveSupplyCoal(BaseIndicator):
-    indicator_id = "integrated.comprehensive_supply_coal"
+class ComprehensiveSupplyCoalA(BaseIndicator):
+    indicator_id = "integrated.comprehensive_supply_coal_a"
 
     def _validate_inputs(self) -> tuple[Issue, ...]:
         issues = []
@@ -19,12 +19,8 @@ class ComprehensiveSupplyCoal(BaseIndicator):
             issues.append(Issue(category=ErrorCategory.ZERO_DENOMINATOR, message="综合供电量 Wgk-Wwg 不应小于或等于零"))
         return tuple(issues)
 
-    def calculate_comprehensive_supply_coal(self) -> Decimal:
-        """公式（143）：b_zh = Bb / (Wgk-Wwg) × 10^6。"""
-        return self.Bb / (self.Wgk - self.Wwg) * Decimal("1000000")
-
     def _calculate(self) -> CalculationResult:
-        value = self.calculate_comprehensive_supply_coal()
+        value = self.Bb / (self.Wgk - self.Wwg) * Decimal("1000000")
         self.output.value = value
         self.output.status = ResultStatus.OK
         self.output.issues = ()
@@ -33,4 +29,4 @@ class ComprehensiveSupplyCoal(BaseIndicator):
         return self.output
 
 
-__all__ = ["ComprehensiveSupplyCoal"]
+__all__ = ["ComprehensiveSupplyCoalA"]
